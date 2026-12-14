@@ -1,0 +1,266 @@
+site_name: 雨禾 AI · 工具配置教程
+site_description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
+site_author: 雨禾 AI
+site_url: https://yuhe.win/guides/
+repo_name: 1127363108/yuhe-ai-setup-guides
+repo_url: https://github.com/1127363108/yuhe-ai-setup-guides
+edit_uri: edit/main/guides/
+docs_dir: guides
+site_dir: site
+exclude_docs: |
+  404.md
+  教程模板.md
+  overrides/**
+copyright: Copyright &copy; 2026 雨禾 AI（yuhe.win） · 文档遵循 MIT License 开源协议
+
+theme:
+  name: material
+  language: zh
+  custom_dir: guides/overrides
+  logo: assets/images/logo.svg
+  favicon: assets/images/favicon.svg
+  font: false
+  features:
+    - navigation.instant
+    - navigation.instant.prefetch
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.action.edit
+    - content.action.view
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色模式
+
+plugins:
+  - search:
+      lang:
+        - zh
+        - en
+      separator: '[\s\-\.\_]+'
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/extra.js
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/solid/house
+      link: https://yuhe.win/dashboard
+      name: 返回雨禾工作台
+    - icon: fontawesome/solid/key
+      link: https://yuhe.win/keys
+      name: 获取雨禾 API Key
+    - icon: fontawesome/brands/github
+      link: https://github.com/1127363108/yuhe-ai-setup-guides
+      name: 雨禾教程 GitHub 仓库
+
+nav:
+  - 首页: index.md
+  - 教程总目录: 教程总目录.md
+  - 新手入门:
+      - API 中转站选择与使用: basics/api-relay-guide.md
+      - API 接入基础: basics/api-basics.md
+      - API Base URL 路径与 404 排查: basics/api-base-url-path-troubleshooting.md
+      - Responses 与 Chat Completions: basics/responses-vs-chat-completions.md
+      - Anthropic Messages 兼容性: basics/anthropic-messages-compatibility.md
+      - 模型 ID 与 404 排查: basics/openai-model-id-404.md
+      - AI API 预算估算: basics/api-budget-estimation.md
+      - API Key 泄露处置: basics/api-key-leak-response.md
+      - SSE 流式响应排查: basics/sse-streaming-debug.md
+      - Tool Calling 兼容性: basics/tool-calling-compatibility.md
+      - API 上线前健康检查: basics/api-health-check.md
+      - Embedding 与 Rerank API: basics/embeddings-rerank-api.md
+      - 429 限流与重试预算: basics/rate-limit-retry-budget.md
+      - Embedding 与 Rerank: basics/embedding-rerank.md
+      - 订阅与 API 怎么选: basics/subscription-api-selection.md
+      - 工具兼容性总表: basics/compatibility-matrix.md
+      - 兼容 API 上线验收: basics/compatible-api-evaluation.md
+      - Token 与 Agent 成本: basics/token-context-agent-cost.md
+      - 流式、工具与长上下文测试: basics/streaming-tools-context-testing.md
+      - MCP 入门与安全配置: basics/mcp-basics-security.md
+      - MCP 2026-07-28 新规范: basics/mcp-2026-07-28.md
+      - MCP 2026年11月扩展: basics/mcp-extensions-2026-11.md
+      - Agent Skills 编写与安全: basics/agent-skills.md
+      - ACP Agent Client Protocol: basics/agent-client-protocol.md
+      - A2A Agent2Agent 协议: basics/a2a-protocol.md
+      - API Key 安全与轮换: basics/api-key-security-rotation.md
+      - 限流、重试与并发控制: basics/rate-limits-retries.md
+      - AI 编程用量与成本: basics/ai-coding-usage-cost.md
+      - 通用排错手册: basics/troubleshooting.md
+  - AI 编程工具:
+      - DeepSeek SuperAgent: coding-tools/deepseek-superagent.md
+      - REA 逆向分析: coding-tools/rea.md
+      - Superpowers 开发工作流: coding-tools/superpowers.md
+      - agent-browser 浏览器自动化: coding-tools/agent-browser.md
+      - Repomix 代码上下文: coding-tools/repomix.md
+      - Context7 版本文档: coding-tools/context7.md
+      - Claude Code: coding-tools/claude-code.md
+      - Claude Code 权限与工具: coding-tools/claude-code-permissions.md
+      - Claude Code 进阶: coding-tools/claude-code-advanced.md
+      - Codex CLI: coding-tools/codex-cli.md
+      - Codex reasoning effort: coding-tools/codex-reasoning-effort.md
+      - Windows 配置 Codex CLI: coding-tools/codex-windows-setup.md
+      - Qwen Code: coding-tools/qwen-code.md
+      - Qoder CLI: coding-tools/qoder-cli.md
+      - Gemini CLI: coding-tools/gemini-cli.md
+      - Google Antigravity: coding-tools/google-antigravity.md
+      - VS Code / GitHub Copilot BYOK: coding-tools/github-copilot-byok.md
+      - Kiro: coding-tools/kiro.md
+      - TRAE: coding-tools/trae.md
+      - Windsurf: coding-tools/windsurf.md
+      - Cursor: coding-tools/cursor.md
+      - Cursor 模型不可用排查: coding-tools/cursor-model-availability.md
+      - 客户端配置备份: coding-tools/client-config-backup.md
+      - Cline: coding-tools/cline.md
+      - Continue: coding-tools/continue.md
+      - CC Switch: coding-tools/cc-switch.md
+      - Aider: coding-tools/aider.md
+      - OpenCode: coding-tools/opencode.md
+      - Crush: coding-tools/crush.md
+      - OpenHands: coding-tools/openhands.md
+      - AionUi: coding-tools/aionui.md
+      - Kilo Code: coding-tools/kilo-code.md
+      - Zed: coding-tools/zed.md
+      - goose: coding-tools/goose.md
+      - Roo Code（历史资料）: coding-tools/roo-code.md
+  - 本地模型:
+      - Ollama: local-models/ollama.md
+      - LM Studio: local-models/lm-studio.md
+      - llama.cpp / llama-server: local-models/llama-cpp-server.md
+      - LocalAI: local-models/localai.md
+      - vLLM: local-models/vllm.md
+      - SGLang: local-models/sglang.md
+      - Xinference: local-models/xinference.md
+  - 聊天客户端:
+      - Cherry Studio: chat-clients/cherry-studio.md
+      - Chatbox: chat-clients/chatbox.md
+      - LobeChat: chat-clients/lobechat.md
+      - NextChat: chat-clients/nextchat.md
+      - Jan: chat-clients/jan.md
+      - Msty: chat-clients/msty.md
+      - TypingMind: chat-clients/typingmind.md
+      - BoltAI: chat-clients/boltai.md
+      - ChatWise: chat-clients/chatwise.md
+      - SillyTavern: chat-clients/sillytavern.md
+  - 开发集成:
+      - OpenViking: developer-integration/openviking.md
+      - AG-UI 1.0: developer-integration/ag-ui.md
+      - WebMCP: developer-integration/webmcp.md
+      - GEPA: developer-integration/gepa.md
+      - Agent Lightning: developer-integration/agent-lightning.md
+      - FastMCP 4: developer-integration/fastmcp.md
+      - Deep Agents: developer-integration/deepagents.md
+      - Agno 与 AgentOS: developer-integration/agno.md
+      - Mem0 长期记忆: developer-integration/mem0.md
+      - E2B 代码沙箱: developer-integration/e2b.md
+      - OpenAI SDK: developer-integration/openai-sdk.md
+      - Python SDK 接入兼容 API: developer-integration/python-sdk-compatible-endpoint.md
+      - Node.js SDK 接入兼容 API: developer-integration/node-sdk-compatible-endpoint.md
+      - LangChain 接入兼容 API: developer-integration/langchain-openai-compatible.md
+      - Vercel AI SDK 自定义 Base URL: developer-integration/vercel-ai-sdk-base-url.md
+      - OpenAI Agents SDK: developer-integration/openai-agents-sdk.md
+      - LangChain: developer-integration/langchain.md
+      - LlamaIndex: developer-integration/llamaindex.md
+      - Vercel AI SDK: developer-integration/vercel-ai-sdk.md
+      - Spring AI: developer-integration/spring-ai.md
+      - PydanticAI: developer-integration/pydantic-ai.md
+      - CrewAI: developer-integration/crewai.md
+      - LangGraph: developer-integration/langgraph.md
+      - Google ADK: developer-integration/google-adk.md
+      - Claude Agent SDK: developer-integration/claude-agent-sdk.md
+      - Hugging Face smolagents: developer-integration/smolagents.md
+      - Langfuse: developer-integration/langfuse.md
+      - MCP Apps: developer-integration/mcp-apps.md
+      - Microsoft Agent Framework: developer-integration/microsoft-agent-framework.md
+      - Mastra: developer-integration/mastra.md
+      - Browser Use: developer-integration/browser-use.md
+      - Daytona: developer-integration/daytona.md
+  - 自托管与知识库:
+      - PageIndex: self-hosted/pageindex.md
+      - Hermes Agent: self-hosted/hermes-agent.md
+      - DeerFlow: self-hosted/deerflow.md
+      - LightRAG 图谱检索: self-hosted/lightrag.md
+      - Open WebUI: self-hosted/open-webui.md
+      - LibreChat: self-hosted/librechat.md
+      - AnythingLLM: self-hosted/anythingllm.md
+      - Dify: self-hosted/dify.md
+      - FastGPT: self-hosted/fastgpt.md
+      - RAGFlow: self-hosted/ragflow.md
+      - MaxKB: self-hosted/maxkb.md
+      - OpenClaw: self-hosted/openclaw.md
+      - AstrBot: self-hosted/astrbot.md
+      - LangBot: self-hosted/langbot.md
+      - LiteLLM Proxy: self-hosted/litellm-proxy.md
+  - 文档解析:
+      - MinerU 4 PDF 与 OCR: document-processing/mineru.md
+      - Docling 结构化解析: document-processing/docling.md
+      - MarkItDown 格式转换: document-processing/markitdown.md
+      - PDF 解析工具选型: document-processing/pdf-parser-comparison.md
+  - 网页采集:
+      - Firecrawl API: data-collection/firecrawl.md
+      - Crawl4AI 本地采集: data-collection/crawl4ai.md
+      - 采集与浏览器工具选型: data-collection/crawler-comparison.md
+  - 自动化平台:
+      - n8n: automation-platforms/n8n.md
+      - Flowise: automation-platforms/flowise.md
+      - Langflow: automation-platforms/langflow.md
+  - 效率工具:
+      - 沉浸式翻译: productivity-tools/immersive-translate.md
+      - Pot 划词翻译: productivity-tools/pot.md
+      - Obsidian Copilot: productivity-tools/obsidian-copilot.md
+  - API 测试:
+      - 分类说明: api-testing/README.md
+      - curl API 冒烟测试: api-testing/curl-openai-compatible-smoke-test.md
+      - AI API 契约测试: api-testing/api-contract-smoke-test.md
+      - OrcaReplay API 回放测试: api-testing/orcareplay.md
+      - Apifox / Postman: api-testing/apifox-postman.md
+      - MCP Inspector: api-testing/mcp-inspector.md
+      - Promptfoo: api-testing/promptfoo.md
+      - Ragas: api-testing/ragas.md
+  - 雨禾服务:
+      - 返回雨禾工作台: https://yuhe.win/dashboard
+      - 获取 API Key: https://yuhe.win/keys
+      - 模型广场: https://yuhe.win/model-plaza
+      - GitHub 纠错反馈: https://github.com/1127363108/yuhe-ai-setup-guides/issues

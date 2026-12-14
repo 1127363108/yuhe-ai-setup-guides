@@ -1,0 +1,33 @@
+# ==============================================================================
+# Part 1: Insert inside `yuhe.win, api.yuhe.win, cf.yuhe.win { ... }`
+# BEFORE `handle @fromCF` and the fallback `handle` reverse_proxy blocks.
+# ==============================================================================
+
+	redir /guides /guides/ 308
+	handle_path /guides/* {
+		root * /srv/ai-setup-guides/current
+		@staticAssets path *.css *.js *.svg *.png *.jpg *.woff2
+		header @staticAssets Cache-Control "public, max-age=86400"
+		@htmlPages not path *.css *.js *.svg *.png *.jpg *.woff2
+		header @htmlPages Cache-Control "public, max-age=300"
+		header X-Content-Type-Options "nosniff"
+		header Referrer-Policy "strict-origin-when-cross-origin"
+		file_server
+	}
+
+# ==============================================================================
+# Part 2: Insert at the site-block top level of `yuhe.win, api.yuhe.win, cf.yuhe.win`
+# (NEVER nested inside handle_path). Scoped strictly to /guides/* 404 responses.
+# ==============================================================================
+
+	handle_errors {
+		@guides404 {
+			expression {http.error.status_code} == 404
+			path /guides/*
+		}
+		handle @guides404 {
+			root * /srv/ai-setup-guides/current
+			rewrite * /404.html
+			file_server
+		}
+	}

@@ -1,0 +1,127 @@
+---
+title: 雨禾 AI · 工具配置教程
+description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、Base URL 与主流工具配置和排错教程，适配雨禾 AI 双线路。
+---
+
+# 雨禾 AI 工具配置教程
+
+<section class="yh-hero" markdown>
+
+<span class="yh-hero__kicker">雨禾 AI 官方文档站 · 持续更新 · 149 篇中文实战指南</span>
+
+## 一把雨禾 Key，畅连 100+ 主流 AI 工具
+
+<p class="yh-hero__lead">
+这里整理了 <strong>149 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
+</p>
+
+<div class="yh-hero__actions">
+  <a class="md-button md-button--primary" href="教程总目录/">浏览全部 149 篇教程</a>
+  <a class="md-button yh-hero__key-btn" href="https://yuhe.win/keys" target="_blank" rel="noopener noreferrer">获取雨禾 API Key ↗</a>
+  <a class="md-button" href="https://yuhe.win/model-plaza" target="_blank" rel="noopener noreferrer">查看模型广场 ↗</a>
+</div>
+
+</section>
+
+<div class="yh-endpoints">
+  <div class="yh-endpoint-card">
+    <span class="yh-endpoint-card__tag">国内直连 · 推荐主力</span>
+    <code>https://api.yuhe.win</code>
+    <p>OpenAI 兼容客户端末尾加 <code>/v1</code>（即 <code>https://api.yuhe.win/v1</code>）；Anthropic / Claude Code 填根地址即可。</p>
+  </div>
+  <div class="yh-endpoint-card yh-endpoint-card--amber">
+    <span class="yh-endpoint-card__tag">海外 / 代理加速</span>
+    <code>https://cf.yuhe.win</code>
+    <p>海外网络或开启全局代理时优先使用，协议与模型列表与国内直连线路完全一致。</p>
+  </div>
+  <div class="yh-endpoint-card">
+    <span class="yh-endpoint-card__tag">控制台与密钥管理</span>
+    <code>https://yuhe.win</code>
+    <p>前往控制台创建分组 Key、查看实时余额与模型倍率，并支持在线自助充值。</p>
+  </div>
+</div>
+
+## 按使用场景快速进入
+
+<div class="guide-grid" markdown>
+
+<a class="guide-card" href="coding-tools/claude-code/">
+  <span class="guide-card__icon">⌨️</span>
+  <strong>AI 编程工具</strong>
+  <span>Claude Code、Codex CLI、Cursor、Windsurf、Cline、Gemini CLI 等 35 篇</span>
+</a>
+
+<a class="guide-card" href="chat-clients/cherry-studio/">
+  <span class="guide-card__icon">💬</span>
+  <strong>桌面聊天客户端</strong>
+  <span>Cherry Studio、Chatbox、LobeChat、ChatWise、SillyTavern 等 10 篇</span>
+</a>
+
+<a class="guide-card" href="developer-integration/openai-sdk/">
+  <span class="guide-card__icon">🧑‍💻</span>
+  <strong>SDK 与 Agent 框架</strong>
+  <span>OpenAI SDK、Claude Agent SDK、LangGraph、Vercel AI SDK、Google ADK 等</span>
+</a>
+
+<a class="guide-card" href="self-hosted/dify/">
+  <span class="guide-card__icon">🏠</span>
+  <strong>知识库与自托管</strong>
+  <span>Dify、Open WebUI、FastGPT、RAGFlow、MaxKB、LiteLLM Proxy 等</span>
+</a>
+
+<a class="guide-card" href="automation-platforms/n8n/">
+  <span class="guide-card__icon">🔄</span>
+  <strong>自动化与效率工具</strong>
+  <span>n8n、Flowise、Langflow、沉浸式翻译、Pot、Obsidian Copilot</span>
+</a>
+
+<a class="guide-card" href="basics/troubleshooting/">
+  <span class="guide-card__icon">🛠️</span>
+  <strong>协议基础与排错</strong>
+  <span>Base URL 路径、401/404/429/SSE 排错、MCP 安全与成本测算</span>
+</a>
+
+</div>
+
+## 新手三步快速接入雨禾 AI
+
+1. **获取密钥与模型 ID**：登录 [雨禾 AI 控制台](https://yuhe.win/keys) 创建 API Key，在 [模型广场](https://yuhe.win/model-plaza) 复制你准备调用的模型 ID。
+2. **确认协议与地址**：先看 [API 接入基础](basics/api-basics.md) 与 [工具兼容性总表](basics/compatibility-matrix.md)，确认客户端需要 OpenAI Chat Completions（`/v1`）、Responses 还是 Anthropic Messages（根路径）。
+3. **完成首次请求与排错**：从上方场景进入对应工具教程；若遇到 401、404、429 或流式中断，直接查 [通用排错手册](basics/troubleshooting.md)。
+
+## 高频问题直达
+
+| 你想解决什么问题 | 推荐阅读 |
+|---|---|
+| 第一次接触中转站与 API 接入 | [API 中转站完整指南](basics/api-relay-guide.md) · [API 接入基础](basics/api-basics.md) |
+| 终端写代码（Claude Code / Codex CLI） | [Claude Code](coding-tools/claude-code.md) · [Codex CLI](coding-tools/codex-cli.md) |
+| 编辑器与桌面客户端配置 | [Cursor](coding-tools/cursor.md) · [Cherry Studio](chat-clients/cherry-studio.md) · [Chatbox](chat-clients/chatbox.md) |
+| Base URL 路径拼错、404 或模型不可用 | [API Base URL 路径与 404 排查](basics/api-base-url-path-troubleshooting.md) · [模型 ID 与 404 排查](basics/openai-model-id-404.md) |
+| 401、429、5xx 与 SSE 流式报错 | [通用排错手册](basics/troubleshooting.md) · [SSE 流式响应排查](basics/sse-streaming-debug.md) |
+| MCP 协议扩展、权限边界与安全 | [MCP 入门与安全配置](basics/mcp-basics-security.md) · [API Key 安全与轮换](basics/api-key-security-rotation.md) |
+
+## 前沿 Agent 与热门工具专题
+
+| 教程 | 核心内容 |
+|---|---|
+| [DeepSeek SuperAgent](coding-tools/deepseek-superagent.md) | DSH Bundle 安装、GitHub Issue 接单、账号隔离与安全边界 |
+| [OpenViking](developer-integration/openviking.md) | 上下文数据库、长期记忆、ov CLI 资源导入与多级检索 |
+| [PageIndex](self-hosted/pageindex.md) | 无向量 RAG、本地 PDF 树检索与引用证据验证 |
+| [Hermes Agent](self-hosted/hermes-agent.md) | CLI 安装、自定义模型接入、跨会话记忆与权限控制 |
+| [DeerFlow](self-hosted/deerflow.md) | Docker 部署、模型配置、沙箱隔离与多 Agent 验收 |
+| [AG-UI 1.0](developer-integration/ag-ui.md) | Agent 事件流、工具进度与前端流式接入 |
+| [WebMCP](developer-integration/webmcp.md) | `document.modelContext.registerTool` 渐进增强与安全检查 |
+| [MCP 2026 年 11 月扩展](basics/mcp-extensions-2026-11.md) | Events、Skills over MCP 与文件传输兼容验收 |
+| [FastMCP 4](developer-integration/fastmcp.md) | MCP 工具开发、Client 与 HTTP 服务部署 |
+| [LightRAG](self-hosted/lightrag.md) | 知识图谱检索、索引构建与兼容 API 接入 |
+| [MinerU 4](document-processing/mineru.md) / [Docling](document-processing/docling.md) | PDF 解析、OCR 与结构化 Markdown 转换 |
+| [Firecrawl](data-collection/firecrawl.md) / [Crawl4AI](data-collection/crawl4ai.md) | 网页抓取、正文清洗与采集工具选型 |
+
+## 教程编写原则与纠错反馈
+
+- **真实可执行**：命令、路径与字段对照官方文档实测核验，避免纸上谈兵。
+- **先讲兼容边界**：明确区分 Chat Completions、Responses 与 Anthropic Messages 协议。
+- **默认密钥安全**：所有示例仅使用占位密钥，严禁把真实 Key 粘贴到截图或公开 Issue。
+- **开源共建**：如发现界面或字段更新，欢迎前往 [雨禾教程 GitHub 仓库](https://github.com/1127363108/yuhe-ai-setup-guides/issues) 提交纠错或补充需求。
+
+想一次浏览全部 149 篇分类索引？请进入 [中文教程总目录](教程总目录.md)。
