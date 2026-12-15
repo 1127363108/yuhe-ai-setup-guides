@@ -1,4 +1,26 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yuhe.win/guides/sitemap.xml
+# 显式放行主流 AI 搜索与检索爬虫
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://www.yuhe.win/guides/sitemap.xml

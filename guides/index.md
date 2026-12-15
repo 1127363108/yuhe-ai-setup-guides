@@ -11,14 +11,14 @@ description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、B
 
 ## 一把雨禾 Key，畅连 100+ 主流 AI 工具
 
-<p class="yh-hero__lead">
+<p class="yh-hero__lead" data-direct-answer="true">
 这里整理了 <strong>149 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
 </p>
 
 <div class="yh-hero__actions">
   <a class="md-button md-button--primary" href="教程总目录/">浏览全部 149 篇教程</a>
-  <a class="md-button yh-hero__key-btn" href="https://yuhe.win/keys" target="_blank" rel="noopener noreferrer">获取雨禾 API Key ↗</a>
-  <a class="md-button" href="https://yuhe.win/model-plaza" target="_blank" rel="noopener noreferrer">查看模型广场 ↗</a>
+  <a class="md-button yh-hero__key-btn" href="https://www.yuhe.win/keys" target="_blank" rel="noopener noreferrer" data-primary-cta="true">获取雨禾 API Key ↗</a>
+  <a class="md-button" href="https://www.yuhe.win/model-plaza" target="_blank" rel="noopener noreferrer">查看模型广场 ↗</a>
 </div>
 
 </section>
@@ -36,7 +36,7 @@ description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、B
   </div>
   <div class="yh-endpoint-card">
     <span class="yh-endpoint-card__tag">控制台与密钥管理</span>
-    <code>https://yuhe.win</code>
+    <code>https://www.yuhe.win</code>
     <p>前往控制台创建分组 Key、查看实时余额与模型倍率，并支持在线自助充值。</p>
   </div>
 </div>
@@ -85,7 +85,7 @@ description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、B
 
 ## 新手三步快速接入雨禾 AI
 
-1. **获取密钥与模型 ID**：登录 [雨禾 AI 控制台](https://yuhe.win/keys) 创建 API Key，在 [模型广场](https://yuhe.win/model-plaza) 复制你准备调用的模型 ID。
+1. **获取密钥与模型 ID**：登录 [雨禾 AI 控制台](https://www.yuhe.win/keys) 创建 API Key，在 [模型广场](https://www.yuhe.win/model-plaza) 复制你准备调用的模型 ID。
 2. **确认协议与地址**：先看 [API 接入基础](basics/api-basics.md) 与 [工具兼容性总表](basics/compatibility-matrix.md)，确认客户端需要 OpenAI Chat Completions（`/v1`）、Responses 还是 Anthropic Messages（根路径）。
 3. **完成首次请求与排错**：从上方场景进入对应工具教程；若遇到 401、404、429 或流式中断，直接查 [通用排错手册](basics/troubleshooting.md)。
 

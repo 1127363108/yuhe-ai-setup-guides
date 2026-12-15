@@ -107,7 +107,7 @@ def test_guide_markdown_inventory_count():
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
     cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-    assert "site_url: https://yuhe.win/guides/" in cfg
+    assert "site_url: https://www.yuhe.win/guides/" in cfg
     assert "repo_name: 1127363108/yuhe-ai-setup-guides" in cfg
     assert "repo_url: https://github.com/1127363108/yuhe-ai-setup-guides" in cfg
     assert "overrides/**" in cfg
@@ -143,4 +143,41 @@ def test_index_contains_yuhe_dual_endpoints():
     index_md = (ROOT / "guides" / "index.md").read_text(encoding="utf-8")
     assert "https://api.yuhe.win" in index_md
     assert "https://cf.yuhe.win" in index_md
-    assert "https://yuhe.win/keys" in index_md
+    assert "https://www.yuhe.win/keys" in index_md
+    assert 'data-direct-answer="true"' in index_md
+    assert 'data-primary-cta="true"' in index_md
+
+
+def test_geo_and_robots_configuration():
+    robots = (ROOT / "guides" / "robots.txt").read_text(encoding="utf-8")
+    for bot in ("OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot", "GPTBot", "ClaudeBot", "Google-Extended"):
+        assert f"User-agent: {bot}" in robots
+    assert "Sitemap: https://www.yuhe.win/guides/sitemap.xml" in robots
+
+    caddy = (ROOT / "deploy" / "caddy-guides-snippet.caddy").read_text(encoding="utf-8")
+    assert 'X-Frame-Options "DENY"' in caddy
+    assert "Permissions-Policy" in caddy
+
+    built_claude = ROOT / "site" / "coding-tools" / "claude-code" / "index.html"
+    assert built_claude.is_file()
+    assert 'data-direct-answer="true"' in built_claude.read_text(encoding="utf-8")
+    built_index = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert 'data-direct-answer="true"' in built_index
+    assert 'data-primary-cta="true"' in built_index
+
+
+def test_updated_guide_badge_and_api_relay_guide_quality():
+    relay_html = (ROOT / "site" / "basics" / "api-relay-guide" / "index.html").read_text(encoding="utf-8")
+    relay_text = re.sub(r"<[^>]+>", "", relay_html)
+    assert 'data-direct-answer="true"' in relay_html
+    assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in relay_html
+    assert 'id="minimal-request"' in relay_html
+    assert 'id="troubleshooting"' in relay_html
+    assert 'id="_1"' not in relay_html
+    assert "IFS= read -rs AI_API_KEY" in relay_text
+    assert "read -rsp" not in relay_text
+    assert "curl.exe -sS" in relay_text
+
+    # Only guides explicitly declaring last_updated in frontmatter render the right-aligned date
+    unmodified_html = (ROOT / "site" / "basics" / "api-basics" / "index.html").read_text(encoding="utf-8")
+    assert "yh-doc-updated" not in unmodified_html

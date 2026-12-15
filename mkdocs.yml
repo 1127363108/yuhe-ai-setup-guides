@@ -1,7 +1,7 @@
 site_name: 雨禾 AI · 工具配置教程
 site_description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
 site_author: 雨禾 AI
-site_url: https://yuhe.win/guides/
+site_url: https://www.yuhe.win/guides/
 repo_name: 1127363108/yuhe-ai-setup-guides
 repo_url: https://github.com/1127363108/yuhe-ai-setup-guides
 edit_uri: edit/main/guides/
@@ -58,6 +58,9 @@ plugins:
         - en
       separator: '[\s\-\.\_]+'
 
+hooks:
+  - scripts/mkdocs_geo_hook.py
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -87,10 +90,10 @@ extra:
   generator: false
   social:
     - icon: fontawesome/solid/house
-      link: https://yuhe.win/dashboard
+      link: https://www.yuhe.win/dashboard
       name: 返回雨禾工作台
     - icon: fontawesome/solid/key
-      link: https://yuhe.win/keys
+      link: https://www.yuhe.win/keys
       name: 获取雨禾 API Key
     - icon: fontawesome/brands/github
       link: https://github.com/1127363108/yuhe-ai-setup-guides
@@ -260,7 +263,7 @@ nav:
       - Promptfoo: api-testing/promptfoo.md
       - Ragas: api-testing/ragas.md
   - 雨禾服务:
-      - 返回雨禾工作台: https://yuhe.win/dashboard
-      - 获取 API Key: https://yuhe.win/keys
-      - 模型广场: https://yuhe.win/model-plaza
+      - 返回雨禾工作台: https://www.yuhe.win/dashboard
+      - 获取 API Key: https://www.yuhe.win/keys
+      - 模型广场: https://www.yuhe.win/model-plaza
       - GitHub 纠错反馈: https://github.com/1127363108/yuhe-ai-setup-guides/issues

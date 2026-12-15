@@ -330,6 +330,20 @@
   line-height: 1.5;
 }
 
+/* Document last-updated date right-aligned beneath H1 */
+.md-typeset h1:has(+ .yh-doc-updated) {
+  margin-bottom: 0.3rem;
+}
+
+.md-typeset .yh-doc-updated {
+  margin: 0 0 1.15rem;
+  text-align: right;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-default-fg-color--light);
+}
+
 /* Tables polish */
 .md-typeset table:not([class]) {
   border-radius: 0.65rem;
