@@ -1,5 +1,5 @@
 site_name: 雨禾 AI · 工具配置教程
-site_description: 149 篇中文 AI API、Agent 协议、Claude Code、Codex、MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
+site_description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Tokedex、MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
 site_author: 雨禾 AI
 site_url: https://www.yuhe.win/guides/
 repo_name: 1127363108/yuhe-ai-setup-guides
@@ -153,8 +153,9 @@ nav:
       - Kiro: coding-tools/kiro.md
       - TRAE: coding-tools/trae.md
       - Windsurf: coding-tools/windsurf.md
-      - Cursor: coding-tools/cursor.md
-      - Cursor 模型不可用排查: coding-tools/cursor-model-availability.md
+      - Grok Build (grok CLI): coding-tools/grok-build.md
+      - Cursor (现 Grok Build 桌面版): coding-tools/cursor.md
+      - Cursor / Grok Build 模型排查: coding-tools/cursor-model-availability.md
       - 客户端配置备份: coding-tools/client-config-backup.md
       - Cline: coding-tools/cline.md
       - Continue: coding-tools/continue.md
@@ -236,6 +237,7 @@ nav:
       - AstrBot: self-hosted/astrbot.md
       - LangBot: self-hosted/langbot.md
       - LiteLLM Proxy: self-hosted/litellm-proxy.md
+      - Tokedex 模型路由网关: self-hosted/tokedex.md
   - 文档解析:
       - MinerU 4 PDF 与 OCR: document-processing/mineru.md
       - Docling 结构化解析: document-processing/docling.md

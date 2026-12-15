@@ -55,8 +55,7 @@ SDK 不会自动读取 `.env`；需要 `.env` 时由应用自行加载。把凭�
 
 官方还列出了 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry 等认证路径，必须按各自指南配置云身份。
 
-> [!WARNING]
-> Anthropic 官方说明：未经预先批准，第三方开发者不能在自己的产品中转售或提供 claude.ai 登录与其额度。面向终端用户的 Agent 应使用文档列出的 API 认证方式。
+> ⚠️ **警告**：Anthropic 官方说明：未经预先批准，第三方开发者不能在自己的产品中转售或提供 claude.ai 登录与其额度。面向终端用户的 Agent 应使用文档列出的 API 认证方式。
 
 ## 4. 从只读 Agent 开始
 

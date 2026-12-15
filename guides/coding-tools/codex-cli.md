@@ -16,8 +16,7 @@ last_verified: 2026-09-21
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 >
 
 **直接回答：Codex API Key 配置的关键是**把密钥放入环境变量，在 `config.toml` 中声明模型提供方、Base URL 与 Responses 协议，然后用 `/status` 和最小任务核对实际生效配置。还没确定服务是否适配时，先看 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。

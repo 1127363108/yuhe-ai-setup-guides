@@ -6,8 +6,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 一个接口能回答“你好”，只证明认证、路径和最基础文本链路可用。Claude Code、Codex CLI、Cline、Dify 等工具还依赖流式事件、工具调用、上下文管理、用量统计和错误恢复。本文提供一套从简单到完整的测试顺序。
 

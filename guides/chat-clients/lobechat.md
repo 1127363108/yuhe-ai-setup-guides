@@ -8,8 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. LobeHub 适合什么场景
 
@@ -40,8 +39,7 @@ LobeHub 是开源、自托管的 AI 工作空间，支持多模型、Agent、知
 - 至少一个准确的模型 ID；
 - 公网部署时准备域名、HTTPS 和备份方案。
 
-> [!IMPORTANT]
-> Base URL、API Key、模型 ID 必须来自同一个服务控制台。不要根据模型展示名猜模型 ID。
+> ❗ **重要**：Base URL、API Key、模型 ID 必须来自同一个服务控制台。不要根据模型展示名猜模型 ID。
 
 ## 4. 使用官方脚本部署
 

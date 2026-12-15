@@ -8,8 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. NextChat 适合什么场景
 
@@ -63,8 +62,7 @@ NextChat 官方 `BASE_URL` 的默认值是 `https://api.openai.com`。它会在�
 
 如果页面只提供 Endpoint 而没有单独的 `/v1` 说明，按服务控制台给出的客户端配置填写，不要直接填完整 `/chat/completions`。
 
-> [!WARNING]
-> 浏览器版的用户侧 Key 会保存在浏览器本地存储中。不要在公共电脑使用，也不要把包含配置参数的分享链接发到公开群聊。
+> ⚠️ **警告**：浏览器版的用户侧 Key 会保存在浏览器本地存储中。不要在公共电脑使用，也不要把包含配置参数的分享链接发到公开群聊。
 
 ## 5. 方法二：Docker 自托管
 

@@ -8,8 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. AnythingLLM 适合什么场景
 
@@ -208,8 +207,7 @@ EMBEDDING_MODEL_MAX_CHUNK_LENGTH=8192
 GENERIC_OPEN_AI_EMBEDDING_API_KEY=YOUR_EMBEDDING_API_KEY
 ```
 
-> [!IMPORTANT]
-> 不要把聊天模型 ID 当作 Embedding 模型。若服务没有 Embeddings 接口，使用 AnythingLLM 内置 Embedder 或另一种受支持的嵌入方案。
+> ❗ **重要**：不要把聊天模型 ID 当作 Embedding 模型。若服务没有 Embeddings 接口，使用 AnythingLLM 内置 Embedder 或另一种受支持的嵌入方案。
 
 ## 11. 创建第一个知识库工作区
 

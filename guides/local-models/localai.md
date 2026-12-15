@@ -85,8 +85,7 @@ docker compose up -d
 docker compose logs -f localai
 ```
 
-> [!WARNING]
-> 官方说明中，简单的 `LOCALAI_API_KEY` 具有完整管理员能力，没有角色隔离。不要把它直接发给普通用户或写进浏览器前端。
+> ⚠️ **警告**：官方说明中，简单的 `LOCALAI_API_KEY` 具有完整管理员能力，没有角色隔离。不要把它直接发给普通用户或写进浏览器前端。
 
 需要多用户、管理员/用户角色、OAuth 和每用户 Key 时，应评估 `LOCALAI_AUTH=true` 的认证模式，并按当前官方认证文档完成配置与验收。
 

@@ -8,8 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文以本地网关为例，适用于符合对应协议的官方 API、自建推理服务或兼容 API。还没有测试 Key 时，可查看[雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文以本地网关为例，适用于符合对应协议的官方 API、自建推理服务或兼容 API。还没有测试 Key 时，可查看[雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. LiteLLM Proxy 解决什么问题
 

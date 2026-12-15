@@ -18,7 +18,7 @@
 <p>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/stargazers"><img src="https://img.shields.io/github/stars/1127363108/yuhe-ai-setup-guides?style=flat-square&color=F59E0B" alt="GitHub Stars" /></a>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/commits/main"><img src="https://img.shields.io/github/last-commit/1127363108/yuhe-ai-setup-guides?style=flat-square&color=10B981" alt="Last Commit" /></a>
-  <img src="https://img.shields.io/badge/中文实战文档-149_篇-0F766E?style=flat-square" alt="149 篇中文文档" />
+  <img src="https://img.shields.io/badge/中文实战文档-151_篇-0F766E?style=flat-square" alt="151 篇中文文档" />
   <img src="https://img.shields.io/badge/支持协议-Chat_%7C_Responses_%7C_Messages-14B8A6?style=flat-square" alt="支持三大标准协议" />
 </p>
 
@@ -29,7 +29,7 @@
   &nbsp;·&nbsp;
   <a href="#-按高频问题直达">🔎 问题直达</a>
   &nbsp;·&nbsp;
-  <a href="#-149-篇完整中文教程目录">📖 全部目录</a>
+  <a href="#-151-篇完整中文教程目录">📖 全部目录</a>
   &nbsp;·&nbsp;
   <a href="#-通用报错速查卡">🛠️ 排错速查</a>
   &nbsp;·&nbsp;
@@ -94,6 +94,8 @@
 
 | 专题教程 | 核心内容 |
 | :--- | :--- |
+| [Grok Build（`grok` CLI）](./guides/coding-tools/grok-build.md) | 预编译安装、自定义 Chat/Responses/Messages 端点、无头模式与 ACP 集成 |
+| [Tokedex 模型路由网关](./guides/self-hosted/tokedex.md) | Docker 部署、自定义兼容上游、分权预算 Key 与 12 款编程 Agent 一站式接入 |
 | [DeepSeek SuperAgent](./guides/coding-tools/deepseek-superagent.md) | DSH Bundle 安装、GitHub Issue 接单、账号隔离与安全边界 |
 | [OpenViking](./guides/developer-integration/openviking.md) | 上下文数据库、长期记忆、ov CLI 资源导入与 L0/L1/L2 检索 |
 | [PageIndex](./guides/self-hosted/pageindex.md) | 无向量 RAG、本地 PDF 树检索与引用证据验证 |
@@ -108,7 +110,7 @@
 
 ---
 
-## 📖 149 篇完整中文教程目录
+## 📖 151 篇完整中文教程目录
 
 > 想一次检索全部文章？访问 **[雨禾在线教程站](https://yuhe.win/guides/)** 或查看 **[中文教程总目录](./guides/教程总目录.md)**。
 
@@ -122,7 +124,8 @@
 | **[Codex CLI](./guides/coding-tools/codex-cli.md)** | 终端编程代理、OpenAI Responses 协议与 `config.toml` | ⭐⭐ |
 | **[Codex reasoning effort](./guides/coding-tools/codex-reasoning-effort.md)** | 推理档位参数与成本/延迟平衡 | ⭐⭐ |
 | **[Windows 配置 Codex CLI](./guides/coding-tools/codex-windows-setup.md)** | Windows 路径、环境变量与常见兼容坑 | ⭐⭐ |
-| **[Cursor](./guides/coding-tools/cursor.md)** | BYOK、Override Base URL 与 [模型不可用排查](./guides/coding-tools/cursor-model-availability.md) | ⭐⭐ |
+| **[Grok Build（`grok` CLI）](./guides/coding-tools/grok-build.md)** | 终端编程代理、三协议自定义端点、无头模式与 ACP 嵌入 | ⭐⭐ |
+| **[Cursor（现 Grok Build 桌面版）](./guides/coding-tools/cursor.md)** | 2026-11-30 更名说明、BYOK、Override Base URL 与 [模型不可用排查](./guides/coding-tools/cursor-model-availability.md) | ⭐⭐ |
 | **[VS Code / GitHub Copilot BYOK](./guides/coding-tools/github-copilot-byok.md)** | Custom Endpoint、三大协议与功能边界 | ⭐⭐ |
 | **[Gemini CLI](./guides/coding-tools/gemini-cli.md)** | Gemini 协议接入、自定义 Base URL 与安全配置 | ⭐⭐ |
 | **[Google Antigravity](./guides/coding-tools/google-antigravity.md)** | Agent Manager、模型选择、MCP 与使用边界 | ⭐⭐ |
@@ -158,7 +161,7 @@
 | :--- | :--- | :---: |
 | **[Dify](./guides/self-hosted/dify.md)** / **[FastGPT](./guides/self-hosted/fastgpt.md)** / **[RAGFlow](./guides/self-hosted/ragflow.md)** / **[MaxKB](./guides/self-hosted/maxkb.md)** | 企业级 RAG 知识库、工作流与应用发布 | ⭐⭐⭐ |
 | **[Open WebUI](./guides/self-hosted/open-webui.md)** / **[LibreChat](./guides/self-hosted/librechat.md)** / **[AnythingLLM](./guides/self-hosted/anythingllm.md)** | 多用户自托管聊天平台与本地文档问答 | ⭐⭐ |
-| **[LiteLLM Proxy](./guides/self-hosted/litellm-proxy.md)** / **[LightRAG](./guides/self-hosted/lightrag.md)** | 统一模型网关代理与知识图谱检索 | ⭐⭐⭐ |
+| **[Tokedex](./guides/self-hosted/tokedex.md)** / **[LiteLLM Proxy](./guides/self-hosted/litellm-proxy.md)** / **[LightRAG](./guides/self-hosted/lightrag.md)** | 模型路由与成本网关、统一代理与知识图谱检索 | ⭐⭐⭐ |
 | **[OpenClaw](./guides/self-hosted/openclaw.md)** / **[AstrBot](./guides/self-hosted/astrbot.md)** / **[LangBot](./guides/self-hosted/langbot.md)** | 多平台消息机器人、渠道网关与插件扩展 | ⭐⭐⭐ |
 
 ### 🧑‍💻 SDK 与 Agent 开发框架 `guides/developer-integration/`

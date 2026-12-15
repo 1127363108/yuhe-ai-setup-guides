@@ -202,8 +202,7 @@ npx promptfoo@latest redteam run
 npx promptfoo@latest redteam report
 ```
 
-> [!WARNING]
-> Red Team 会生成冒犯、有害或攻击性内容。只对你拥有或获准测试的系统运行，并控制结果的访问和保留范围。
+> ⚠️ **警告**：Red Team 会生成冒犯、有害或攻击性内容。只对你拥有或获准测试的系统运行，并控制结果的访问和保留范围。
 
 攻击生成模型与被测目标是两个不同角色。阅读配置，确认数据是否会发送到远程生成 / 评分服务。对敏感系统需要明确 Provider 和远程功能开关。
 

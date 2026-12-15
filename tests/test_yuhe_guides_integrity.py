@@ -102,7 +102,7 @@ def test_guide_markdown_inventory_count():
         p for p in (ROOT / "guides").rglob("*.md")
         if p.name not in excluded and "overrides" not in p.parts
     ]
-    assert len(guides) == 149, f"Expected 149 guide articles, found {len(guides)}"
+    assert len(guides) == 151, f"Expected 151 guide articles, found {len(guides)}"
 
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
@@ -181,3 +181,90 @@ def test_updated_guide_badge_and_api_relay_guide_quality():
     # Only guides explicitly declaring last_updated in frontmatter render the right-aligned date
     unmodified_html = (ROOT / "site" / "basics" / "api-basics" / "index.html").read_text(encoding="utf-8")
     assert "yh-doc-updated" not in unmodified_html
+
+
+def test_p0_grok_build_tokedex_and_cursor_rebrand():
+    pages = {
+        "grok_build": ROOT / "site" / "coding-tools" / "grok-build" / "index.html",
+        "tokedex": ROOT / "site" / "self-hosted" / "tokedex" / "index.html",
+        "cursor": ROOT / "site" / "coding-tools" / "cursor" / "index.html",
+        "cursor_avail": ROOT / "site" / "coding-tools" / "cursor-model-availability" / "index.html",
+    }
+    htmls: dict[str, str] = {}
+    texts: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = re.sub(r"<[^>]+>", "", content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+            f"{key} missing right-aligned last_updated badge"
+        )
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+
+    for key in ("cursor", "cursor_avail"):
+        assert "Grok Build" in texts[key]
+        assert "2026-11-30" in texts[key]
+        assert "@Build" in texts[key]
+        assert "❗" in texts[key]
+        assert "https://www.yuhe.win/keys" in htmls[key]
+        assert "../grok-build/" in htmls[key]
+
+    assert "📝" in texts["cursor"]
+
+    assert "x.ai/cli/install.sh" in texts["grok_build"]
+    assert "install.ps1" in texts["grok_build"]
+    assert "api_backend" in texts["grok_build"]
+    assert "grok agent" in texts["grok_build"]
+    assert "https://www.yuhe.win/keys" in htmls["grok_build"]
+
+    assert "docker compose up --no-build" in texts["tokedex"]
+    assert "AA_OPERATOR_KEY_" in texts["tokedex"]
+    assert "printf gateway-ok" in texts["tokedex"]
+    assert "codex app-server daemon restart" in texts["tokedex"]
+    assert "https://www.yuhe.win/keys" in htmls["tokedex"]
+
+
+RAW_GFM_ALERT_RE = re.compile(r"\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", re.I)
+FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+HTML_CODE_BLOCK_RE = re.compile(r"<(pre|code)\b[^>]*>.*?</\1>", re.I | re.S)
+
+
+def _strip_markdown_code(text: str) -> str:
+    kept: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
+    for line in text.splitlines():
+        if fence_char is not None:
+            if re.match(rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", line):
+                fence_char = None
+                fence_len = 0
+            continue
+        fm = FENCE_OPEN_RE.match(line)
+        if fm and (fm.group(1)[0] != "`" or "`" not in fm.group(2)):
+            fence_char = fm.group(1)[0]
+            fence_len = len(fm.group(1))
+            continue
+        kept.append(re.sub(r"`[^`]*`", "", line))
+    return "\n".join(kept)
+
+
+def test_zero_raw_gfm_alerts_in_source_and_built_site():
+    source_violations: list[str] = []
+    for path in sorted((ROOT / "guides").rglob("*.md")):
+        if "overrides" in path.parts:
+            continue
+        stripped = _strip_markdown_code(path.read_text(encoding="utf-8"))
+        if RAW_GFM_ALERT_RE.search(stripped):
+            source_violations.append(path.relative_to(ROOT).as_posix())
+    assert not source_violations, "Found raw GFM alert markers in Markdown source:\n" + "\n".join(source_violations[:30])
+
+    site_dir = ROOT / "site"
+    assert site_dir.is_dir(), "Built site/ directory is required; run `mkdocs build --strict` first"
+    html_violations: list[str] = []
+    for path in sorted(site_dir.rglob("*.html")):
+        stripped = HTML_CODE_BLOCK_RE.sub("", path.read_text(encoding="utf-8"))
+        if RAW_GFM_ALERT_RE.search(stripped):
+            html_violations.append(path.relative_to(ROOT).as_posix())
+    assert not html_violations, "Found raw GFM alert markers in built HTML:\n" + "\n".join(html_violations[:30])

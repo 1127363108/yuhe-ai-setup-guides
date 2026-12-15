@@ -6,8 +6,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. Crush 的定位
 
@@ -60,8 +59,7 @@ Crush 从高到低读取：
 
 项目级文件可能被提交到 Git。建议把无密钥的模型定义放在项目中，把真实 Key 放到环境变量或用户级配置。
 
-> [!WARNING]
-> 官方提醒 `crush.json` 属于可信代码，其中的 `$(...)` 会在加载配置时以当前 shell 权限执行。不要在未审查配置的陌生仓库里直接启动 Crush。
+> ⚠️ **警告**：官方提醒 `crush.json` 属于可信代码，其中的 `$(...)` 会在加载配置时以当前 shell 权限执行。不要在未审查配置的陌生仓库里直接启动 Crush。
 
 ## 4. 配置 OpenAI-compatible Provider
 

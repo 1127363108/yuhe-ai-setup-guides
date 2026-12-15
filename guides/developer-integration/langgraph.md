@@ -8,8 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> [!NOTE]
-> 本文使用 LangChain 1.x 的 `create_agent`。旧教程中的 `langgraph.prebuilt.create_react_agent` 已不应作为新项目默认入口。
+> 📝 **说明**：本文使用 LangChain 1.x 的 `create_agent`。旧教程中的 `langgraph.prebuilt.create_react_agent` 已不应作为新项目默认入口。
 
 ## 1. LangGraph 与 LangChain Agent 的关系
 
