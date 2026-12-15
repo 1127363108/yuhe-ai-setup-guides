@@ -1,22 +1,22 @@
 ---
 title: 雨禾 AI · 工具配置教程
-description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Tokedex、MCP、Base URL 与主流工具配置和排错教程，适配雨禾 AI 双线路。
+description: 154 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL 与主流工具配置和排错教程，适配雨禾 AI 双线路。
 ---
 
 # 雨禾 AI 工具配置教程
 
 <section class="yh-hero" markdown>
 
-<span class="yh-hero__kicker">雨禾 AI 官方文档站 · 持续更新 · 151 篇中文实战指南</span>
+<span class="yh-hero__kicker">雨禾 AI 官方文档站 · 持续更新 · 154 篇中文实战指南</span>
 
 ## 一把雨禾 Key，畅连 100+ 主流 AI 工具
 
 <p class="yh-hero__lead" data-direct-answer="true">
-这里整理了 <strong>151 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
+这里整理了 <strong>154 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
 </p>
 
 <div class="yh-hero__actions">
-  <a class="md-button md-button--primary" href="教程总目录/">浏览全部 151 篇教程</a>
+  <a class="md-button md-button--primary" href="教程总目录/">浏览全部 154 篇教程</a>
   <a class="md-button yh-hero__key-btn" href="https://www.yuhe.win/keys" target="_blank" rel="noopener noreferrer" data-primary-cta="true">获取雨禾 API Key ↗</a>
   <a class="md-button" href="https://www.yuhe.win/model-plaza" target="_blank" rel="noopener noreferrer">查看模型广场 ↗</a>
 </div>
@@ -48,7 +48,7 @@ description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Bu
 <a class="guide-card" href="coding-tools/claude-code/">
   <span class="guide-card__icon">⌨️</span>
   <strong>AI 编程工具</strong>
-  <span>Claude Code、Codex CLI、Grok Build（原 Cursor）、Windsurf、Cline、Gemini CLI 等 36 篇</span>
+  <span>Claude Code、Codex CLI、Grok Build（原 Cursor）、Sakana Code、Windsurf、Cline、Gemini CLI 等 37 篇</span>
 </a>
 
 <a class="guide-card" href="chat-clients/cherry-studio/">
@@ -105,6 +105,9 @@ description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Bu
 | 教程 | 核心内容 |
 |---|---|
 | [Grok Build（`grok` CLI）](coding-tools/grok-build.md) | 预编译安装、自定义 Chat/Responses/Messages 端点、无头模式与 ACP 集成 |
+| [Sakana Code（`sakana` CLI）](coding-tools/sakana-code.md) | Apache 2.0 开源 Rust 编程代理、Fugu Max v2 / Namazu、三档权限与 Linux 沙箱边界 |
+| [Modal Sandboxes](developer-integration/modal-sandboxes.md) | Linux 与 Windows Server 2025（Beta）microVM 沙箱、快照、出网白名单与清理 |
+| [OpenRouter MCP Server](developer-integration/openrouter-mcp.md) | 官方远程 HTTP MCP、7 天 `$10` PKCE 短期 Key、25 个内置工具与异步 MCP Tasks |
 | [Tokedex 模型路由网关](self-hosted/tokedex.md) | Docker 部署、自定义兼容上游、分权预算 Key 与 12 款编程 Agent 一站式接入 |
 | [DeepSeek SuperAgent](coding-tools/deepseek-superagent.md) | DSH Bundle 安装、GitHub Issue 接单、账号隔离与安全边界 |
 | [OpenViking](developer-integration/openviking.md) | 上下文数据库、长期记忆、ov CLI 资源导入与多级检索 |
@@ -126,4 +129,4 @@ description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Bu
 - **默认密钥安全**：所有示例仅使用占位密钥，严禁把真实 Key 粘贴到截图或公开 Issue。
 - **开源共建**：如发现界面或字段更新，欢迎前往 [雨禾教程 GitHub 仓库](https://github.com/1127363108/yuhe-ai-setup-guides/issues) 提交纠错或补充需求。
 
-想一次浏览全部 151 篇分类索引？请进入 [中文教程总目录](教程总目录.md)。
+想一次浏览全部 154 篇分类索引？请进入 [中文教程总目录](教程总目录.md)。

@@ -1,5 +1,5 @@
 site_name: 雨禾 AI · 工具配置教程
-site_description: 151 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Tokedex、MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
+site_description: 154 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
 site_author: 雨禾 AI
 site_url: https://www.yuhe.win/guides/
 repo_name: 1127363108/yuhe-ai-setup-guides
@@ -154,6 +154,7 @@ nav:
       - TRAE: coding-tools/trae.md
       - Windsurf: coding-tools/windsurf.md
       - Grok Build (grok CLI): coding-tools/grok-build.md
+      - Sakana Code: coding-tools/sakana-code.md
       - Cursor (现 Grok Build 桌面版): coding-tools/cursor.md
       - Cursor / Grok Build 模型排查: coding-tools/cursor-model-availability.md
       - 客户端配置备份: coding-tools/client-config-backup.md
@@ -195,10 +196,12 @@ nav:
       - GEPA: developer-integration/gepa.md
       - Agent Lightning: developer-integration/agent-lightning.md
       - FastMCP 4: developer-integration/fastmcp.md
+      - OpenRouter MCP: developer-integration/openrouter-mcp.md
       - Deep Agents: developer-integration/deepagents.md
       - Agno 与 AgentOS: developer-integration/agno.md
       - Mem0 长期记忆: developer-integration/mem0.md
       - E2B 代码沙箱: developer-integration/e2b.md
+      - Modal Sandboxes: developer-integration/modal-sandboxes.md
       - OpenAI SDK: developer-integration/openai-sdk.md
       - Python SDK 接入兼容 API: developer-integration/python-sdk-compatible-endpoint.md
       - Node.js SDK 接入兼容 API: developer-integration/node-sdk-compatible-endpoint.md

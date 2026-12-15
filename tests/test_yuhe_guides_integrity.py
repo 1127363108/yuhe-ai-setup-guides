@@ -102,7 +102,7 @@ def test_guide_markdown_inventory_count():
         p for p in (ROOT / "guides").rglob("*.md")
         if p.name not in excluded and "overrides" not in p.parts
     ]
-    assert len(guides) == 151, f"Expected 151 guide articles, found {len(guides)}"
+    assert len(guides) == 154, f"Expected 154 guide articles, found {len(guides)}"
 
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
@@ -312,3 +312,54 @@ def test_p1_updated_guides_quality():
     assert "DeepSeek-V4.1-Flash-1214" in texts["llama_cpp"]
     assert "Unsloth" in texts["llama_cpp"]
     assert "DeepInfer" in texts["llama_cpp"]
+
+
+def test_p2_new_and_updated_guides_quality():
+    pages = {
+        "modal": ROOT / "site" / "developer-integration" / "modal-sandboxes" / "index.html",
+        "openrouter_mcp": ROOT / "site" / "developer-integration" / "openrouter-mcp" / "index.html",
+        "sakana": ROOT / "site" / "coding-tools" / "sakana-code" / "index.html",
+        "skills": ROOT / "site" / "basics" / "agent-skills" / "index.html",
+        "llamaindex": ROOT / "site" / "developer-integration" / "llamaindex" / "index.html",
+    }
+    htmls: dict[str, str] = {}
+    texts: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = re.sub(r"<[^>]+>", "", content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+            f"{key} missing right-aligned last_updated badge"
+        )
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "https://www.yuhe.win/keys" in htmls[key], f"{key} missing canonical www.yuhe.win/keys link"
+        assert "read -rsp" not in texts[key], f"{key} contains non-portable bash read -rsp"
+
+    assert "modal/base/windows-server" in texts["modal"]
+    assert "OutboundPolicy" in texts["modal"]
+    assert "snapshot_filesystem" in texts["modal"]
+    assert "curl.exe" in texts["modal"]
+
+    assert "https://mcp.openrouter.ai/mcp" in texts["openrouter_mcp"]
+    assert "io.modelcontextprotocol/tasks" in texts["openrouter_mcp"]
+    assert "send-message" in texts["openrouter_mcp"]
+    assert "PKCE" in texts["openrouter_mcp"]
+
+    assert "dl.code.sakana.ai/cli/install.sh" in texts["sakana"]
+    assert "sakana login" in texts["sakana"]
+    assert "Fugu Max v2" in texts["sakana"]
+    assert "Namazu" in texts["sakana"]
+    assert "workspace-write" in texts["sakana"]
+    assert "bubblewrap" in texts["sakana"]
+
+    assert "facebookresearch/code-proof" in texts["skills"]
+    assert "breeze" in texts["skills"]
+    assert "CompCert" in texts["skills"]
+    assert ".claude-plugin" in texts["skills"]
+
+    assert "BackOfficeBench" in texts["llamaindex"]
+    assert "40/71" in texts["llamaindex"]
+    assert "OpenAILike" in texts["llamaindex"]
+    assert "IFS= read -rs" in texts["llamaindex"]

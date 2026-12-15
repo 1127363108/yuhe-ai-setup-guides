@@ -1,14 +1,19 @@
-# Agent Skills 编写、测试与安全完整教程
+---
+title: Agent Skills 编写、测试、安全与形式化验证实战教程
+description: 系统讲解 Agent Skills 开放规范、渐进加载、SKILL.md 编写、行为测试与威胁模型，并结合 Meta 开源形式化验证 Skill facebookresearch/code-proof（Lean 4 + CompCert Csem）剖析高阶 Skill 的目录结构与安全边界。
+last_verified: 2026-12-15
+last_updated: 2026-12-15
+---
 
-> 最后核验：2026-09-02
->
-> 适用范围：Agent Skills 开放规范、`SKILL.md`、脚本与参考资料的渐进加载
->
-> 预计用时：30～60 分钟
+# Agent Skills 编写、测试与安全完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. Agent Skills 是什么
+> 📝 **说明**：Agent Skills 是跨客户端的开放能力打包规范，与底层模型供应商解耦；无论你在 Claude Code、Codex CLI、Sakana Code、OpenCode 还是自建 Agent 中运行 Skill，都可搭配官方或兼容模型 API 使用。还没有测试 Key 时，可前往 [雨禾 AI 控制台](https://www.yuhe.win/keys) 获取分组 Key（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）。
+
+**直接回答：Agent Skills 是一种通过 `SKILL.md` 加可选 `scripts/`、`references/`、`assets/` 把「可重复工程方法」打包给 AI Agent 渐进加载的开放格式——`description` 决定触发准度，正文编号流程与停止条件决定执行稳定性，而独立验证脚本与宿主权限审批共同构成安全边界。** 除了常规审查与发布 Skill，社区已出现像 Meta 开源 **`facebookresearch/code-proof`** 这样的高阶工程 Skill：通过 `.claude-plugin/` 与 `skills/code-proof/` 封装 Lean 4 与 CompCert `Csem` 工具链，把形式化找 Bug 与 C 代码无未定义行为证明直接变成可复用的 Agent 工作流。
+
+## 1. Agent Skills 是什么 {#what-is-agent-skills}
 
 Agent Skills 是一种给 AI Agent 打包“可重复工作方法”的开放格式。一个 Skill 最少是一个包含 `SKILL.md` 的目录，也可以携带脚本、参考资料和模板。
 
@@ -16,12 +21,12 @@ Agent Skills 是一种给 AI Agent 打包“可重复工作方法”的开放格
 
 - 团队代码审查和发布流程；
 - 特定文档、数据或设计产物的制作步骤；
-- 需要反复执行的校验、迁移和排错方法；
+- 需要反复执行的校验、迁移、排错或形式化验证方法；
 - 只有任务匹配时才需要加载的领域知识。
 
 Skill 不是 MCP Server。Skill 主要提供程序化知识和随包资源；MCP 主要把运行中的外部工具、资源和服务暴露给 Agent。两者可以组合使用。
 
-## 2. 渐进加载为什么重要
+## 2. 渐进加载为什么重要 {#progressive-disclosure}
 
 兼容客户端通常分三层加载：
 
@@ -31,7 +36,7 @@ Skill 不是 MCP Server。Skill 主要提供程序化知识和随包资源；MCP
 
 因此 `description` 决定能否正确触发，而文件拆分决定上下文是否被无关资料占满。
 
-## 3. 建立第一个 Skill
+## 3. 建立第一个 Skill {#create-first-skill}
 
 目录结构：
 
@@ -80,7 +85,7 @@ compatibility: Requires curl and jq; network access is required.
 
 规范要求 `name` 与父目录同名，只能使用小写字母、数字和连字符，长度不超过 64；`description` 必填，最长 1024 字符。
 
-## 4. description 怎么写才会触发准确
+## 4. description 怎么写才会触发准确 {#writing-description}
 
 好的描述同时回答“做什么”和“什么时候使用”：
 
@@ -96,7 +101,7 @@ description: 帮助开发者解决问题。
 
 描述太窄会漏触发，太宽会污染无关任务。准备正例、反例和容易混淆的近邻任务进行触发测试。
 
-## 5. 正文要写“可执行流程”
+## 5. 正文要写“可执行流程” {#executable-workflow}
 
 弱指令：
 
@@ -117,7 +122,7 @@ description: 帮助开发者解决问题。
 
 给出默认做法和停止条件，避免把十个平级选项都留给 Agent 猜。
 
-## 6. 什么时候拆 references 和 scripts
+## 6. 什么时候拆 references 和 scripts {#references-and-scripts}
 
 建议 `SKILL.md` 控制在 500 行以内。以下内容放到 `references/`：
 
@@ -134,7 +139,7 @@ description: 帮助开发者解决问题。
 - 固定依赖和输入边界；
 - 失败时给出可操作错误。
 
-## 7. 校验格式
+## 7. 校验格式 {#validate-format}
 
 官方提供 `skills-ref` 参考库：
 
@@ -144,7 +149,7 @@ skills-ref validate ./api-smoke-test
 
 校验能发现目录名、Frontmatter 和字段约束问题，但不能证明工作流程有效。
 
-## 8. 建立行为测试集
+## 8. 建立行为测试集 {#behavioral-evals}
 
 至少准备三类测试：
 
@@ -177,7 +182,7 @@ skills-ref validate ./api-smoke-test
 4. 查看完整轨迹，定位绕路、漏步骤和越权；
 5. 修改通用规则并重跑全部用例。
 
-## 9. 有效的断言
+## 9. 有效的断言 {#effective-assertions}
 
 推荐可观察、不过度绑定措辞的断言：
 
@@ -189,7 +194,79 @@ skills-ref validate ./api-smoke-test
 
 “结果很好”不可验证；要求一字不差的固定句子又过于脆弱。
 
-## 10. 安全威胁模型
+## 10. 进阶实战案例：Meta 开源形式化验证 Skill（`facebookresearch/code-proof`） {#case-study-code-proof}
+
+为了理解复杂工程 Skill 如何兼顾渐进加载、跨客户端打包、机械校验与诚实报告边界，可以直接参考 Meta 开源的 **`facebookresearch/code-proof`**（Apache 2.0 为主，`proofcert/` 中 CompCert 3.17 翻译部分为 LGPL-2.1+）。它把 **Lean 4 形式化证明**包装成跨客户端 Agent Skill，用于在真实代码中找 Bug，并支持在 C 语言上证明无未定义行为（UB）。
+
+### 目录布局与跨客户端分发架构 {#code-proof-layout}
+
+`facebookresearch/code-proof` 同时面向 Claude Code 插件市场与通用 Agent Skills 客户端，其仓库结构是高阶 Skill 的典型样板：
+
+```text
+facebookresearch/code-proof/
+├── .claude-plugin/           # plugin.json 与 marketplace.json（适配 Claude Code 插件体系）
+├── skills/code-proof/        # 自包含 Skill 主体（所有安装方式均部署此目录）
+│   ├── SKILL.md              # 触发描述、通道选择与审批门禁
+│   ├── breeze/               # 快速找 Bug 通道（Leanified Hoare Logic 轻量模型）
+│   ├── flight/               # 跨函数/协议找 Bug 通道
+│   ├── cert/                 # CompCert Csem 严格证明通道
+│   ├── scripts/              # preflight.sh、breeze_check.py、audit.sh 等机械门禁脚本
+│   ├── references/           # 按需加载的细则与可视化规范
+│   ├── templates/            # 报告与账本模板
+│   ├── PINS.toml             # 锁定各子组件提交哈希，保证可复现
+│   ├── semantics/            # 15 种语言的引导语义示例（按需扩展并用真实编译器校验）
+│   └── proofcert/            # CompCert 3.17 Csem 与 SafeCompCert 校验器
+├── ci/check-skill.sh         # Skill 自身 CI 校验脚本
+├── prerequisites.json        # 各通道系统依赖清单与安装指引
+└── install.sh                # 复制 skills/code-proof 到 ~/.agents/skills 与 ~/.claude/skills
+```
+
+### 三条验证通道与定理诚实边界 {#code-proof-lanes}
+
+| 通道（Lane） | 核心目标 | 工作方式 | 支持语言与典型耗时 | 证明保证边界 |
+|---|---|---|---|---|
+| **`breeze`** | 快速找 Bug | 把少量函数编码为小型命令式 Lean 模型，在 `LEDGER.md` 记录每处简化，证明或反驳规范并在真实代码上重放反例 | 任意语言 · 分钟级（低交互自主运行） | 重放成功的反例证明真实 Bug；若证明通过，**仅在编码与真实代码一致的范围内成立** |
+| **`flight`** | 跨多函数/协议找 Bug | 机械翻译代码到经编译器/解释器校验的 Lean 语义，基于 Leanified Hoare Logic（LHL）证伪或证明多函数性质 | 任意语言（附 15 种引导示例，按需扩展）· 数天至数周 | 证明受限于已测试语义覆盖范围，关键性质与语义扩展会暂停请人审批 |
+| **`cert`** | 证明 C 代码无 Bug | 将 C 代码提取到 CompCert 形式化 C 语义（`Csem`），在 Lean 中证明无未定义行为、满足后置条件或库契约 | 仅 C（Linux `x86_64`）· 数天至数周 | 可信基涵盖 `Csem` 端口、libc 规范、C 前端与定理陈述；**不涵盖**有符号溢出（`Csem` 按回绕处理）、停机性、栈溢出、未建模并发与编译器二进制本身 |
+
+> ❗ **重要｜借鉴其「反虚报」报告设计**：`code-proof` 强制每份输出报告写明**所用通道、定理覆盖范围与未检查项**，并通过 `breeze_check.py` / `audit.sh` 机械拒绝含 `sorry`、额外公理或偷懒跳步的证明；同时所有产物写入目标仓库的 `.code-proof/{breeze,flight,cert}/`，绝不篡改被检源码。这正是编写高可靠 Skill 的核心范式。
+
+### 四种官方安装方式与前置依赖 {#code-proof-install}
+
+以下四种方式部署的是完全一致的 `skills/code-proof/` 目录：
+
+=== "macOS / Linux（Bash / zsh）"
+
+    ```bash
+    # 方式 1：通用 Agent Skills CLI（适配 Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode）
+    npx skills add facebookresearch/code-proof
+
+    # 方式 2：GitHub CLI 安装
+    gh skill install facebookresearch/code-proof code-proof
+
+    # 方式 3：克隆后运行安装脚本（复制到 ~/.agents/skills 与 ~/.claude/skills）
+    git clone https://github.com/facebookresearch/code-proof.git
+    cd code-proof && bash install.sh
+    ```
+
+=== "Windows（PowerShell 5.1 / 7+）"
+
+    ```powershell
+    # 通用 Agent Skills CLI（注：cert 通道仅支持 Linux x86_64，可在 WSL2 中使用完整工具链）
+    npx skills add facebookresearch/code-proof
+
+    # 或使用 GitHub CLI
+    gh skill install facebookresearch/code-proof code-proof
+    ```
+
+在 Claude Code 内也可以直接通过插件命令安装：先运行 `/plugin marketplace add facebookresearch/code-proof`，再执行 `/plugin install code-proof@code-proof`。
+
+前置依赖与安全边界（安装前必看）：
+
+- **基础依赖**：`bash`、`python3` 3.11+、`git`、`jq` 以及通过 `elan` 管理的 Lean 4 工具链（`flight` 首次构建需联网经 Lake 拉取固定版本的 Mathlib/FloatLib；`cert` 仅支持 Linux `x86_64` 并需要 `gcc` 与 `rustc`）。
+- **无内置沙箱警示**：Lean 编译期会执行 `#eval` 与宏，且 `breeze` / `flight` 会在本地编译并运行驱动脚本（`cc`、`rustc`、`python3`）重放反例。官方明确说明该 Skill **自身不带沙箱**——检查不可信第三方代码时，必须依赖宿主权限审批，并放在一次性 Git Worktree 或隔离容器/云端沙箱（如 [Modal Sandboxes](../developer-integration/modal-sandboxes.md)）中运行。
+
+## 11. 安全威胁模型 {#security-threat-model}
 
 安装第三方 Skill 等于允许 Agent 读取一组新指令，并可能运行其中的代码。重点检查：
 
@@ -202,7 +279,7 @@ skills-ref validate ./api-smoke-test
 
 安装前阅读所有文本和脚本，在隔离环境试运行；不要仅凭 Star 数或目录收录判断安全。
 
-## 11. 跨客户端兼容
+## 12. 跨客户端兼容 {#cross-client-compatibility}
 
 开放规范统一了 Skill 内容格式，但不同产品的安装目录、工具名、权限模型和可选字段支持仍可能不同。
 
@@ -214,25 +291,25 @@ skills-ref validate ./api-smoke-test
 - `allowed-tools` 仍属实验字段，不把它当唯一安全措施；
 - 在每个目标客户端分别测试触发与执行。
 
-## 12. 常见问题
+## 13. 常见问题 {#troubleshooting}
 
-### Skill 从不触发
+### Skill 从不触发 {#skill-never-triggers}
 
 描述缺少用户实际会说的任务词，或只描述能力没描述触发场景。用真实提示建立正例集。
 
-### 每个任务都会加载
+### 每个任务都会加载 {#skill-always-triggers}
 
 描述过宽。增加边界词，明确不处理的近邻任务，并把通用口号删掉。
 
-### 加载后仍然漏步骤
+### 加载后仍然漏步骤 {#missing-steps}
 
 把关键顺序写成编号清单，增加验证门和“失败即停止”的条件。
 
-### 上下文消耗过大
+### 上下文消耗过大 {#context-bloat}
 
 精简正文，将长表格和低频分支移动到一层 `references/`，避免深层引用链。
 
-## 13. 验收清单
+## 14. 验收清单 {#checklist}
 
 - [ ] 目录名与 Frontmatter `name` 一致；
 - [ ] `description` 同时包含能力和触发条件；
@@ -244,10 +321,11 @@ skills-ref validate ./api-smoke-test
 - [ ] 第三方依赖、脚本和许可证已审查；
 - [ ] 已在每个目标客户端单独验证。
 
-## 14. 官方来源
+## 15. 官方来源 {#official-sources}
 
 - [Agent Skills 官方规范](https://agentskills.io/specification)
 - [创建 Skill 的最佳实践](https://agentskills.io/skill-creation/best-practices)
 - [评测 Skill 输出质量](https://agentskills.io/skill-creation/evaluating-skills)
 - [优化 Skill 描述](https://agentskills.io/skill-creation/optimizing-descriptions)
 - [Agent Skills 官方仓库](https://github.com/agentskills/agentskills)
+- [Meta `facebookresearch/code-proof` 官方仓库（Lean 4 形式化验证 Skill）](https://github.com/facebookresearch/code-proof)

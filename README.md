@@ -18,7 +18,7 @@
 <p>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/stargazers"><img src="https://img.shields.io/github/stars/1127363108/yuhe-ai-setup-guides?style=flat-square&color=F59E0B" alt="GitHub Stars" /></a>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/commits/main"><img src="https://img.shields.io/github/last-commit/1127363108/yuhe-ai-setup-guides?style=flat-square&color=10B981" alt="Last Commit" /></a>
-  <img src="https://img.shields.io/badge/中文实战文档-151_篇-0F766E?style=flat-square" alt="151 篇中文文档" />
+  <img src="https://img.shields.io/badge/中文实战文档-154_篇-0F766E?style=flat-square" alt="154 篇中文文档" />
   <img src="https://img.shields.io/badge/支持协议-Chat_%7C_Responses_%7C_Messages-14B8A6?style=flat-square" alt="支持三大标准协议" />
 </p>
 
@@ -29,7 +29,7 @@
   &nbsp;·&nbsp;
   <a href="#-按高频问题直达">🔎 问题直达</a>
   &nbsp;·&nbsp;
-  <a href="#-151-篇完整中文教程目录">📖 全部目录</a>
+  <a href="#-154-篇完整中文教程目录">📖 全部目录</a>
   &nbsp;·&nbsp;
   <a href="#-通用报错速查卡">🛠️ 排错速查</a>
   &nbsp;·&nbsp;
@@ -95,6 +95,9 @@
 | 专题教程 | 核心内容 |
 | :--- | :--- |
 | [Grok Build（`grok` CLI）](./guides/coding-tools/grok-build.md) | 预编译安装、自定义 Chat/Responses/Messages 端点、无头模式与 ACP 集成 |
+| [Sakana Code（`sakana` CLI）](./guides/coding-tools/sakana-code.md) | Apache 2.0 开源 Rust 编程代理、Fugu Max v2 / Namazu、三档权限与 Linux 沙箱 |
+| [Modal Sandboxes](./guides/developer-integration/modal-sandboxes.md) | Linux 与 Windows Server 2025（Beta）microVM 沙箱、快照、出网控制与清理 |
+| [OpenRouter MCP Server](./guides/developer-integration/openrouter-mcp.md) | 远程 HTTP MCP、7 天 `$10` PKCE 短期 Key、25 个内置工具与异步 MCP Tasks |
 | [Tokedex 模型路由网关](./guides/self-hosted/tokedex.md) | Docker 部署、自定义兼容上游、分权预算 Key 与 12 款编程 Agent 一站式接入 |
 | [DeepSeek SuperAgent](./guides/coding-tools/deepseek-superagent.md) | DSH Bundle 安装、GitHub Issue 接单、账号隔离与安全边界 |
 | [OpenViking](./guides/developer-integration/openviking.md) | 上下文数据库、长期记忆、ov CLI 资源导入与 L0/L1/L2 检索 |
@@ -110,7 +113,7 @@
 
 ---
 
-## 📖 151 篇完整中文教程目录
+## 📖 154 篇完整中文教程目录
 
 > 想一次检索全部文章？访问 **[雨禾在线教程站](https://yuhe.win/guides/)** 或查看 **[中文教程总目录](./guides/教程总目录.md)**。
 
@@ -125,6 +128,7 @@
 | **[Codex reasoning effort](./guides/coding-tools/codex-reasoning-effort.md)** | 推理档位参数与成本/延迟平衡 | ⭐⭐ |
 | **[Windows 配置 Codex CLI](./guides/coding-tools/codex-windows-setup.md)** | Windows 路径、环境变量与常见兼容坑 | ⭐⭐ |
 | **[Grok Build（`grok` CLI）](./guides/coding-tools/grok-build.md)** | 终端编程代理、三协议自定义端点、无头模式与 ACP 嵌入 | ⭐⭐ |
+| **[Sakana Code（`sakana` CLI）](./guides/coding-tools/sakana-code.md)** | 开源 Rust 编程代理、Fugu Max v2 / Namazu、三档权限与 Wasm 中间件 | ⭐⭐ |
 | **[Cursor（现 Grok Build 桌面版）](./guides/coding-tools/cursor.md)** | 2026-11-30 更名说明、BYOK、Override Base URL 与 [模型不可用排查](./guides/coding-tools/cursor-model-availability.md) | ⭐⭐ |
 | **[VS Code / GitHub Copilot BYOK](./guides/coding-tools/github-copilot-byok.md)** | Custom Endpoint、三大协议与功能边界 | ⭐⭐ |
 | **[Gemini CLI](./guides/coding-tools/gemini-cli.md)** | Gemini 协议接入、自定义 Base URL 与安全配置 | ⭐⭐ |
@@ -173,7 +177,7 @@
 | **[LangChain](./guides/developer-integration/langchain.md)** / **[LangGraph](./guides/developer-integration/langgraph.md)** / **[LlamaIndex](./guides/developer-integration/llamaindex.md)** | 状态图、兼容端点接入与 RAG 编排 | ⭐⭐⭐ |
 | **[Vercel AI SDK](./guides/developer-integration/vercel-ai-sdk.md)** / **[Spring AI](./guides/developer-integration/spring-ai.md)** / **[PydanticAI](./guides/developer-integration/pydantic-ai.md)** | TypeScript / Java / Python 结构化输出与流式前端 | ⭐⭐⭐ |
 | **[CrewAI](./guides/developer-integration/crewai.md)** / **[Agno](./guides/developer-integration/agno.md)** / **[Deep Agents](./guides/developer-integration/deepagents.md)** / **[Mastra](./guides/developer-integration/mastra.md)** / **[smolagents](./guides/developer-integration/smolagents.md)** | 多 Agent 协作框架与工具生态 | ⭐⭐⭐ |
-| **[Mem0](./guides/developer-integration/mem0.md)** / **[Langfuse](./guides/developer-integration/langfuse.md)** / **[E2B](./guides/developer-integration/e2b.md)** / **[Daytona](./guides/developer-integration/daytona.md)** / **[Browser Use](./guides/developer-integration/browser-use.md)** | 长期记忆、链路追踪、安全沙箱与浏览器代理 | ⭐⭐⭐ |
+| **[Mem0](./guides/developer-integration/mem0.md)** / **[Langfuse](./guides/developer-integration/langfuse.md)** / **[E2B](./guides/developer-integration/e2b.md)** / **[Daytona](./guides/developer-integration/daytona.md)** / **[Modal Sandboxes](./guides/developer-integration/modal-sandboxes.md)** / **[OpenRouter MCP](./guides/developer-integration/openrouter-mcp.md)** / **[Browser Use](./guides/developer-integration/browser-use.md)** | 长期记忆、链路追踪、Linux/Windows 安全沙箱、远程 MCP 与浏览器代理 | ⭐⭐⭐ |
 
 ### 🔄 自动化、效率、文档解析与 API 测试
 
