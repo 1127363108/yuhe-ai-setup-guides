@@ -268,3 +268,47 @@ def test_zero_raw_gfm_alerts_in_source_and_built_site():
         if RAW_GFM_ALERT_RE.search(stripped):
             html_violations.append(path.relative_to(ROOT).as_posix())
     assert not html_violations, "Found raw GFM alert markers in built HTML:\n" + "\n".join(html_violations[:30])
+
+
+def test_p1_updated_guides_quality():
+    pages = {
+        "claude_adv": ROOT / "site" / "coding-tools" / "claude-code-advanced" / "index.html",
+        "messages": ROOT / "site" / "basics" / "anthropic-messages-compatibility" / "index.html",
+        "sub_api": ROOT / "site" / "basics" / "subscription-api-selection" / "index.html",
+        "effort": ROOT / "site" / "coding-tools" / "codex-reasoning-effort" / "index.html",
+        "llama_cpp": ROOT / "site" / "local-models" / "llama-cpp-server" / "index.html",
+    }
+    htmls: dict[str, str] = {}
+    texts: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = re.sub(r"<[^>]+>", "", content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+            f"{key} missing right-aligned last_updated badge"
+        )
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "https://www.yuhe.win/keys" in htmls[key], f"{key} missing canonical www.yuhe.win/keys link"
+
+    assert "/eval-builder" in texts["claude_adv"]
+    assert "Plugins API" in texts["claude_adv"]
+    assert "terminal.integrated.gpuAcceleration" in texts["claude_adv"]
+
+    assert "compact-2026-09-04" in texts["messages"]
+    assert "context_management" in texts["messages"]
+    assert "IFS= read -rs" in texts["messages"]
+    assert "curl.exe" in texts["messages"]
+
+    assert "Codex" in texts["sub_api"]
+    assert "Devin" in texts["sub_api"]
+    assert "Instant" in texts["sub_api"]
+
+    assert "Artificial Analysis" in texts["effort"]
+    assert "29 分" in texts["effort"]
+    assert "model_reasoning_effort" in texts["effort"]
+
+    assert "DeepSeek-V4.1-Flash-1214" in texts["llama_cpp"]
+    assert "Unsloth" in texts["llama_cpp"]
+    assert "DeepInfer" in texts["llama_cpp"]
