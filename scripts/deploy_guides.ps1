@@ -138,8 +138,9 @@ try {
   scp -o BatchMode=yes $TarFile "${SshHost}:${RemoteTar}"
   if ($LASTEXITCODE -ne 0) { throw "scp failed" }
 
-  $RemoteScriptLF = $RemoteScript -replace "`r`n", "`n"
-  $RemoteScriptLF | ssh -o BatchMode=yes $SshHost "bash -s -- '$RemoteBaseDir' '$ReleaseId' '$RemoteTar' '$KeepReleases'"
+  $RemoteScriptLF = ($RemoteScript -replace "`r`n", "`n").TrimStart([char]0xFEFF) + "`n"
+  $RemoteScriptB64 = [System.Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($RemoteScriptLF))
+  ssh -o BatchMode=yes $SshHost "printf '%s' '$RemoteScriptB64' | base64 -d | bash -s -- '$RemoteBaseDir' '$ReleaseId' '$RemoteTar' '$KeepReleases'"
   if ($LASTEXITCODE -ne 0) { throw "remote atomic swap failed" }
 
   Write-Host "Deploy complete: https://yuhe.win/guides/ (and api.yuhe.win/guides/, cf.yuhe.win/guides/)" -ForegroundColor Green
