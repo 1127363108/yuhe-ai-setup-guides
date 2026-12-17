@@ -1,5 +1,5 @@
 site_name: 雨禾 AI · 工具配置教程
-site_description: 154 篇中文 AI API、Agent 协议、Claude Code、Codex、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
+site_description: 155 篇中文 AI API、Agent 协议、Claude Code、Codex、CC Switch、Magpie、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
 site_author: 雨禾 AI
 site_url: https://www.yuhe.win/guides/
 repo_name: 1127363108/yuhe-ai-setup-guides
@@ -26,12 +26,15 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.sections
+    - navigation.path
     - navigation.top
     - navigation.footer
     - search.suggest
     - search.highlight
     - search.share
+    - content.tabs.link
     - content.code.copy
+    - content.code.annotate
     - content.action.edit
     - content.action.view
     - toc.follow
@@ -161,6 +164,7 @@ nav:
       - Cline: coding-tools/cline.md
       - Continue: coding-tools/continue.md
       - CC Switch: coding-tools/cc-switch.md
+      - Magpie: coding-tools/magpie.md
       - Aider: coding-tools/aider.md
       - OpenCode: coding-tools/opencode.md
       - Crush: coding-tools/crush.md

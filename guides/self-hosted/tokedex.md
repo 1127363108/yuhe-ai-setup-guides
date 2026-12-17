@@ -300,5 +300,6 @@ codex app-server daemon restart
 - [Tokedex 连接编程 Agent 官方文档](https://tokedex.artificialanalysis.ai/gateway/coding-agents)
 - [Tokedex 自定义模型服务器官方文档](https://tokedex.artificialanalysis.ai/gateway/custom-models)
 - [LiteLLM Proxy 统一模型网关部署教程](litellm-proxy.md)
+- [CC Switch 配置切换与多模型管理教程（v4）](../coding-tools/cc-switch.md) · [Magpie 多 Agent 模型路由器配置与回滚教程](../coding-tools/magpie.md)
 - [Grok Build（`grok` CLI）安装与自定义端点教程](../coding-tools/grok-build.md)
 - [Claude Code 接入与配置教程](../coding-tools/claude-code.md) · [Codex CLI 教程](../coding-tools/codex-cli.md) · [OpenCode 教程](../coding-tools/opencode.md)

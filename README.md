@@ -18,7 +18,7 @@
 <p>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/stargazers"><img src="https://img.shields.io/github/stars/1127363108/yuhe-ai-setup-guides?style=flat-square&color=F59E0B" alt="GitHub Stars" /></a>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/commits/main"><img src="https://img.shields.io/github/last-commit/1127363108/yuhe-ai-setup-guides?style=flat-square&color=10B981" alt="Last Commit" /></a>
-  <img src="https://img.shields.io/badge/中文实战文档-154_篇-0F766E?style=flat-square" alt="154 篇中文文档" />
+  <img src="https://img.shields.io/badge/中文实战文档-155_篇-0F766E?style=flat-square" alt="155 篇中文文档" />
   <img src="https://img.shields.io/badge/支持协议-Chat_%7C_Responses_%7C_Messages-14B8A6?style=flat-square" alt="支持三大标准协议" />
 </p>
 
@@ -29,7 +29,7 @@
   &nbsp;·&nbsp;
   <a href="#-按高频问题直达">🔎 问题直达</a>
   &nbsp;·&nbsp;
-  <a href="#-154-篇完整中文教程目录">📖 全部目录</a>
+  <a href="#-155-篇完整中文教程目录">📖 全部目录</a>
   &nbsp;·&nbsp;
   <a href="#-通用报错速查卡">🛠️ 排错速查</a>
   &nbsp;·&nbsp;
@@ -94,6 +94,8 @@
 
 | 专题教程 | 核心内容 |
 | :--- | :--- |
+| [Magpie 多 Agent 模型路由器](./guides/coding-tools/magpie.md) | 101 款 Agent、本地四协议网关 `127.0.0.1:3425`、`key=-` 读入与 `magpie://import`、隐私脱敏及配置还原卸载 |
+| [CC Switch 配置切换工具（v4）](./guides/coding-tools/cc-switch.md) | 19 款工具纳管、直连 / 本地路由 / 聚合三大模式、`ccswitch://` 模板、Apps 多实例与内联回滚 |
 | [Grok Build（`grok` CLI）](./guides/coding-tools/grok-build.md) | 预编译安装、自定义 Chat/Responses/Messages 端点、无头模式与 ACP 集成 |
 | [Sakana Code（`sakana` CLI）](./guides/coding-tools/sakana-code.md) | Apache 2.0 开源 Rust 编程代理、Fugu Max v2 / Namazu、三档权限与 Linux 沙箱 |
 | [Modal Sandboxes](./guides/developer-integration/modal-sandboxes.md) | Linux 与 Windows Server 2025（Beta）microVM 沙箱、快照、出网控制与清理 |
@@ -113,7 +115,7 @@
 
 ---
 
-## 📖 154 篇完整中文教程目录
+## 📖 155 篇完整中文教程目录
 
 > 想一次检索全部文章？访问 **[雨禾在线教程站](https://yuhe.win/guides/)** 或查看 **[中文教程总目录](./guides/教程总目录.md)**。
 
@@ -138,7 +140,7 @@
 | **[Cline](./guides/coding-tools/cline.md)** / **[Continue](./guides/coding-tools/continue.md)** / **[Kilo Code](./guides/coding-tools/kilo-code.md)** | VS Code 插件分角色模型配置与 Agent 验证 | ⭐⭐ |
 | **[Aider](./guides/coding-tools/aider.md)** / **[OpenCode](./guides/coding-tools/opencode.md)** / **[Crush](./guides/coding-tools/crush.md)** / **[goose](./guides/coding-tools/goose.md)** | 开源终端编程助手、分协议配置与 Git 工作流 | ⭐⭐⭐ |
 | **[OpenHands](./guides/coding-tools/openhands.md)** / **[AionUi](./guides/coding-tools/aionui.md)** / **[Zed](./guides/coding-tools/zed.md)** | 工程 Agent 工作台与编辑器 AI 助手 | ⭐⭐ |
-| **[CC Switch](./guides/coding-tools/cc-switch.md)** / **[客户端配置备份](./guides/coding-tools/client-config-backup.md)** | 多 CLI 配置快速切换与安全备份 | ⭐ |
+| **[CC Switch（v4）](./guides/coding-tools/cc-switch.md)** / **[Magpie](./guides/coding-tools/magpie.md)** / **[客户端配置备份](./guides/coding-tools/client-config-backup.md)** | 多 CLI 配置切换、101 款 Agent 统一模型路由与安全回滚备份 | ⭐ |
 | **[REA](./guides/coding-tools/rea.md)** / **[Superpowers](./guides/coding-tools/superpowers.md)** / **[agent-browser](./guides/coding-tools/agent-browser.md)** / **[Repomix](./guides/coding-tools/repomix.md)** / **[Context7](./guides/coding-tools/context7.md)** | 逆向分析、开发工作流、网页自动化与代码打包 | ⭐⭐⭐ |
 
 ### 💬 桌面与网页聊天客户端 `guides/chat-clients/`

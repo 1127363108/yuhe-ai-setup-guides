@@ -1,361 +1,307 @@
-# CC Switch 管理 Claude Code、Codex 等自定义 API：完整配置与回滚教程
+---
+title: CC Switch 配置切换与多模型管理教程（v4）
+description: 基于 CC Switch v4.0.56 官方文档的完整中文实战指南：19 款 AI 编程工具纳管、直连/本地路由/聚合三大模式、雨禾 AI 双线路接入、ccswitch:// 一键导入模板、Apps 多实例与安全回滚排错。
+last_updated: 2026-12-16
+applies_to: CC Switch v4.0.56
+reading_time: 约 10 分钟
+rollback_level: 低（首写自动备份 + 内联回滚）
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：CC Switch 桌面版；Windows、macOS、Linux
->
-> 重要定位：CC Switch 是配置管理与本地路由工具，不是模型客户端；最终兼容性取决于目标编程工具、接口协议和模型能力
+# CC Switch 配置切换与多模型管理教程（v4）
 
-[← 返回教程目录](../教程总目录.md)
+**直接回答：** CC Switch（[`farion1231/cc-switch`](https://github.com/farion1231/cc-switch)，官网 [ccswitch.io](https://ccswitch.io)）是面向桌面开发者的原生图形化配置管理工具（Tauri 2），截至 `v4.0.56` 已覆盖 **19 款**主流 AI 编程工具（6 款切换式 + 13 款共存式）。它支持**直连**、**本地路由（`127.0.0.1:15721` 协议转换与故障转移）**和**聚合模式**三大连接形态，并内置首次改写自动备份、内联历史回滚、Apps 安装器、MCP/Skills/Prompts 统一管理与本地用量统计，非常适合把 [雨禾 AI](https://www.yuhe.win/keys) 的国内直连（`https://api.yuhe.win`）和海外加速（`https://cf.yuhe.win`）双线路一站式管起来。
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+!!! info "三强速选：CC Switch vs Magpie vs Tokedex"
+    | 维度 | **CC Switch（本篇）** | **[Magpie](magpie.md)** | **[Tokedex](../self-hosted/tokedex.md)** |
+    | :--- | :--- | :--- | :--- |
+    | **核心定位** | 桌面 GUI 配置切换与本地代理管家 | 本地多 Agent 统一模型路由器（桌面 / TUI / Web / Daemon） | 团队自托管 Docker 网关与 Token 成本管理 |
+    | **覆盖工具规模** | **19 款**（6 切换 + 13 共存） | **101 款** + 任意 Base URL 客户端 | **12 款**编程 Agent + 任意兼容客户端 |
+    | **最擅长场景** | 图形化点选切线路、管 MCP/Skills/Prompts、Apps 多实例管理 | 多协议四向互通、14 种智能路由策略、本地隐私脱敏、服务器/WSL 常驻 | 团队分权预算 Key、会话级 Token 审计、自定义兼容上游 |
+    | **是否必须常驻** | 直连模式无需常驻；本地路由 / 聚合需开启托管 | 接入网关需运行 `magpie` 桌面或 `daemon` | 需运行 Docker Compose / 网关服务 |
 
-## 1. CC Switch 到底解决什么问题
+---
 
-Claude Code、Codex、Gemini CLI、OpenCode 等工具各自使用不同配置文件和环境变量。手工切换时容易：
+## 1. 支持的 19 款工具与三大连接模式 {#supported-tools-and-modes}
 
-- 改错 Base URL；
-- 把一个协议的 Key 写进另一个工具；
-- 覆盖原有 MCP、Prompt 或其他设置；
-- 忘记重启 CLI，继续使用旧配置；
-- 把真实 Key 留在项目配置或终端历史中。
+对比早期版本，CC Switch v4 已将纳管生态扩展至 **19 款工具**，并按底层配置结构分为两类：
 
-CC Switch 用桌面界面管理多个 Provider Profile，并把选中的配置写入相应工具。它还提供配置切换、备份、托盘操作、MCP/Prompts/Skills 管理，以及可选的本地路由功能。
+| 纳管类型 | 支持工具列表 | 配置机制与能力差异 |
+| :--- | :--- | :--- |
+| **切换式（6 款）** | Claude Code\*、Claude Desktop\*、Codex\*、Gemini CLI、Grok Build、Antigravity\* | 同一时刻激活一个供应商；全部支持**直连**与**本地路由**；带 `*` 的 4 款同时支持**聚合模式** |
+| **共存式（13 款）** | OpenCode、OpenClaw、Hermes Agent、Pi、MiniMax Code、Kimi Code、DeepSeek Harness、Oh My Pi、GitHub Copilot CLI、WorkBuddy、CodeBuddy CLI、ZCode、Qoder CLI | 可同时在目标配置文件中写入多个供应商并在工具内自由选模；其中 GitHub Copilot CLI 额外支持在 CC Switch 内直接打开终端 |
 
-CC Switch 本身不调用模型完成编程任务。真正发请求的是 Claude Code、Codex 等目标工具。
+### 三大连接模式怎么选 {#three-connection-modes}
 
-## 2. 当前支持的工具
+| 模式 | 工作原理 | 适合什么场景 | 关键注意边界 |
+| :--- | :--- | :--- | :--- |
+| **直连（默认推荐）** | 直接把所选供应商的 Base URL、API Key、模型写入目标工具的真实配置文件，请求直达雨禾 AI | 90% 日常使用场景；不经过本机代理，延迟最低、关掉 CC Switch 依然正常用 | 仅修改关键连接字段，**自动保留**你原有的插件、Hook、MCP 与注释 |
+| **本地路由（Local Proxy）** | 目标工具指向本机监听地址（默认 `http://127.0.0.1:15721`，Key 占位 `PROXY_MANAGED`），由 CC Switch 转发上游 | 需要**跨协议用模型**（如 Claude Code 用 GPT、Codex 用 Claude）或开启**多线路自动故障转移**（如主线路 `api.yuhe.win` 异常自动切 `cf.yuhe.win`） | 退出 CC Switch 时会自动把客户端写回直连，**唯一例外是 Claude Desktop**（会保留路由配置，需保持 CC Switch 开启或手动切回直连） |
+| **聚合模式（Aggregation）** | 将多家供应商的模型合并到同一个模型列表，由本地路由按所选模型名自动分流 | 在 Claude Code、Claude Desktop、Codex、Antigravity 内无缝按任务切不同厂商模型 | **四项硬限制**：① **不做自动故障转移**；② Claude Code 需 `>= 2.1.243`；③ 不支持官方订阅账号；④ Antigravity 仅汇总同协议供应商，且会话中途跨模型切换会失去首轮 Prompt Cache 命中 |
 
-官方 README 在核验日期列出：
+!!! warning "老用户升级必看：旧版「通用配置片段」已被官方移除"
+    如果你读过旧版教程并习惯使用「通用配置片段」把自定义设置塞回配置文件，**CC Switch v4 已彻底移除该功能**。现在无论是切换供应商还是开启/退出本地路由，CC Switch 都会**只精准替换地址、Key、模型与协议等连接字段**，原样保留你手工配置的所有插件、Hook、MCP 与配置文件注释；首次接管前还会自动把原始配置备份到 `~/.cc-switch/backups/live-first-write/`。
 
-- Claude Code；
-- Claude Desktop；
-- Codex；
-- Gemini CLI；
-- OpenCode；
-- OpenClaw；
-- Hermes Agent。
+---
 
-各工具支持的协议和模型能力不同。“在 CC Switch 里能新增 Provider”不代表这个 Provider 对七个工具都能通用。
+## 2. 安装与更新 CC Switch {#installation}
 
-## 3. 配置前先选择正确协议
+CC Switch 提供全平台原生安装包，按你的操作系统选择对应选项卡（全页同名选项卡会自动联动，例如下文的 Shell 命令框）：
 
-这是最容易出错的一步。
+=== "macOS"
 
-| 目标工具 | 常见接口协议 | 配置前必须确认 |
-|---|---|---|
-| Claude Code | Anthropic Messages | 服务端是否明确兼容 Claude Code 与 `/v1/messages` |
-| Codex | 固定使用 OpenAI Responses | 服务是否原生支持 Responses；仅支持 Chat Completions 时是否启用 CC Switch 本地路由转换 |
-| Gemini CLI | Gemini 协议或工具支持的兼容路径 | 控制台是否有专用教程 |
-| OpenCode / OpenClaw / Hermes | 依各工具配置 | 不能仅凭模型名称判断 |
+    从 v4 起，macOS 安装包已通过 **Apple 签名与公证**，不再出现“应用已损坏”拦阻。推荐优先使用 Homebrew Cask 安装与升级：
 
-不要把“OpenAI 兼容 Base URL”直接填到 Claude Code Provider，也不要把 Anthropic Base URL 填到 Codex Provider。即使同一个 Key 能调用多种模型，不同工具仍可能需要不同地址。
+    ```bash
+    brew install --cask cc-switch
+    ```
 
-## 4. 准备清单
+    后续升级：
 
-- 已安装至少一个目标编程工具；
-- 已启动过目标工具一次，让它生成默认配置；
-- 有效 API Key；
-- 目标工具专用 Base URL；
-- 准确模型 ID；
-- 当前配置文件的备份；
-- 一个用于验证的小型测试仓库。
+    ```bash
+    brew upgrade --cask cc-switch
+    ```
 
-建议先直接按该工具官方环境变量或配置文件完成一次最小连接，再用 CC Switch 管理切换。这样出现问题时可以区分是接口问题还是配置写入问题。
+    也可前往 [GitHub Releases](https://github.com/farion1231/cc-switch/releases) 手动下载 Apple Silicon / Intel 对应 `.dmg` 拖入「应用程序」。
 
-## 5. 安装 CC Switch
+=== "Windows"
 
-只从官方来源下载：
+    前往 [GitHub Releases](https://github.com/farion1231/cc-switch/releases) 按架构下载（支持 `x64` 与 `arm64`）：
 
-1. 打开 [CC Switch Releases](https://github.com/farion1231/cc-switch/releases/latest)；
-2. 选择操作系统对应安装包；
-3. 下载后核对文件名和发布页；
-4. 安装并启动；
-5. 允许应用检测已安装的目标工具配置。
+    - **安装版（推荐）**：`CC-Switch-v4.x.x-Windows-x64.msi`（自动注册 `ccswitch://` 深度链接协议）；
+    - **便携版**：`CC-Switch-v4.x.x-Windows-Portable.zip`（解压即用，适合 U 盘或受控目录）。
 
-### Windows
+=== "Linux"
 
-官方提供 MSI 安装包和便携版。便携版仍会在用户目录保存数据库与设置，不等于“完全不落盘”。
+    Linux 桌面版要求 **`glibc 2.35+`** 与 **`WebKitGTK 4.1`**（Ubuntu 22.04+ / Debian 12+ / Fedora / Arch 均满足；RHEL / Rocky / Alma 8–9 暂不支持）：
 
-### macOS
+    - **Arch Linux（AUR）**：
 
-优先使用官方 DMG。若系统提示无法验证开发者，先核对下载来源与当前发布说明，不要直接执行网上流传的全局关闭安全检查命令。
+    ```bash
+    paru -S cc-switch-bin
+    ```
 
-### Linux
+    - **Debian / Ubuntu / Fedora / 通用**：从 [GitHub Releases](https://github.com/farion1231/cc-switch/releases) 下载 `.deb`、`.rpm` 或 `.AppImage`。
 
-根据发布页选择 AppImage 或相应包。Wayland/NVIDIA 出现点击或黑屏问题时，参考官方 README 的 `CC_SWITCH_GDK_BACKEND` 说明，不要随意更改系统级图形配置。
+=== "无头服务器 / 纯 SSH 终端"
 
-## 6. 第一次启动与导入
+    桌面版 CC Switch 依赖图形界面。如果你在远程 Linux 服务器、容器或纯 SSH 环境工作，可使用社区维护的命令行版本 [`SaladDay/cc-switch-cli`](https://github.com/SaladDay/cc-switch-cli)：
 
-首次启动时，CC Switch 会检测支持工具的已有配置。建议：
+    ```bash
+    # macOS / Linux Homebrew（无需额外 tap）
+    brew install cc-switch-cli
 
-1. 退出正在运行的 Claude Code、Codex 等 CLI；
-2. 在 CC Switch 中逐个启用你实际使用的应用；
-3. 让它导入当前默认 Provider；
-4. 给导入项改一个清晰名称，例如 `官方登录-备份`；
-5. 不要删除唯一的活动 Provider；
-6. 完成备份后再添加自定义 Provider。
+    # 或 Linux 一键脚本（安装至 ~/.local/bin）
+    curl -fsSL https://github.com/SaladDay/cc-switch-cli/releases/latest/download/install.sh | bash
+    ```
 
-保留原始 Provider 是最简单的回滚路径。
+    Windows PowerShell 安装 CLI 版：
 
-## 7. 添加 Claude Code 自定义 Provider
+    ```powershell
+    irm https://raw.githubusercontent.com/SaladDay/cc-switch-cli/main/install.ps1 | iex
+    ```
 
-只有服务端明确兼容 Anthropic Messages / Claude Code 时才使用此流程。
+---
 
-1. 在 CC Switch 顶部选择 `Claude` 或 `Claude Code`；
-2. 点击新增 Provider；
-3. 选择自定义或与控制台教程对应的类型；
-4. 名称填写易识别的标签，例如 `yuhe-Claude`；
-5. Base URL 填写：
+## 3. 快速接入雨禾 AI 双线路（直连 + 路由） {#yuhe-quick-setup}
 
-   ```text
-   从控制台复制的ClaudeCode专用BaseURL
-   ```
+开始前请先在 [雨禾 AI 控制台](https://www.yuhe.win/keys) 创建专属 API Key，并在 [模型广场](https://www.yuhe.win/model-plaza) 核对准备使用的模型 ID 与协议类型。
 
-6. API Key 填写：
+### 雨禾 AI 双线路端点对照 {#yuhe-endpoints}
 
-   ```text
-   你的APIKey
-   ```
+| 线路类型 | Claude Code / Claude Desktop（Anthropic 原生） | Codex / OpenCode / OpenAI 兼容工具 | Gemini CLI（Gemini 原生） |
+| :--- | :--- | :--- | :--- |
+| **国内直连主力** | `https://api.yuhe.win`（不加 `/v1`） | `https://api.yuhe.win/v1` | `https://api.yuhe.win`（按工具默认拼 `/v1beta`） |
+| **海外 / 代理加速** | `https://cf.yuhe.win`（不加 `/v1`） | `https://cf.yuhe.win/v1` | `https://cf.yuhe.win` |
 
-7. 主模型填写控制台给出的准确模型 ID；
-8. 如表单提供快速/后台模型，填入该 Key 可用的对应 ID；
-9. 保存；
-10. 点击切换，使该 Provider 成为当前活动项；
-11. 新开终端运行 Claude Code 验证。
+<div class="yh-steps" markdown>
 
-不要在 Base URL 中手工追加 `/v1/messages`。CC Switch 与目标客户端需要的是基础地址，完整 endpoint 由客户端拼接。
+1. **打开 CC Switch 并选择目标应用**：在左侧应用栏选中要配置的工具（如 **Claude Code**、**Codex**、**Gemini CLI** 或 **OpenCode**）。如果是首次使用，CC Switch 会自动识别现有配置并在改写前完成首写快照备份。
 
-## 8. 添加 Codex 自定义 Provider
+2. **新建雨禾 AI 供应商配置**：点击右上角 **「添加供应商」**，选择 **「自定义配置」**，按上方对照表填入雨禾地址与你的 API Key：
+    - **Claude Code**：请求地址填 `https://api.yuhe.win`（国内直连）或 `https://cf.yuhe.win`（海外加速）；使用原版 Claude 模型时默认模型留空即可，若要跨接其他模型则填写对应的 `sonnetModel` / `opusModel` / `haikuModel`；
+    - **Codex**：请求地址填 `https://api.yuhe.win/v1`，协议选择 `openai_responses`（Codex 默认 Responses 协议）；
+    - **表单小贴士（v4.0.56）**：填写上下文长度与输出上限支持 `128k`、`1.5M` 等简写；点击保存时若有未填校验项，按钮不再置灰，而是自动标红跳转定位，也支持在特殊网关场景点 **Save Anyway** 强制保存。
 
-截至本文核验版本，CC Switch 的 Codex 配置固定以 **Responses** 作为 Wire API，表单中不再提供 Responses / Chat Completions 选择器。接入方式分两种：
+3. **（可选）新建第二条雨禾备线并开启故障转移**：按同样步骤再建一条 `雨禾 AI · 海外加速`（Claude Code / Anthropic 原生填 `https://cf.yuhe.win`，Codex / OpenAI 兼容填 `https://cf.yuhe.win/v1`）。若想在网络抖动时自动切线，进入该应用顶部开启 **本地路由**，在故障转移队列中把「国内直连」设为优先、「海外加速」设为备选。
 
-- 服务原生支持 Responses：直接配置并连接；
-- 服务只有 Chat Completions：必须启用 CC Switch 的本地路由映射，由本地路由完成 Responses 与 Chat Completions 之间的转换。
+4. **点击「启用」并新开终端验收**：点击供应商卡片上的 **启用**，新开一个终端窗口运行对应 CLI，发送最小测试指令验证连通性（见第 6 节验收脚本）。
 
-1. 在 CC Switch 选择 `Codex`；
-2. 新增自定义 Provider；
-3. 填写易识别名称，例如 `yuhe-Codex`；
-4. 填写 Codex 专用 Base URL：
+</div>
 
-   ```text
-   从控制台复制的Codex专用BaseURL
-   ```
+---
 
-5. 填写 API Key；
-6. 填写准确模型 ID；
-7. 服务原生支持 Responses 时，保存并切换；
-8. 服务仅支持 Chat Completions 时，开启 `Needs Local Routing / 本地路由映射`，配置目标模型映射，并保持 CC Switch 本地路由服务运行；
-9. 退出旧 Codex 会话，新开终端验证；
-10. 在确认可以回滚后，明确停用本地路由/代理接管再测试，以确认当前方案是否依赖转换。依赖路由时，CC Switch 路由服务必须持续运行；仅关闭窗口可能仍会驻留托盘，不能视为路由已停止。
+## 4. `ccswitch://` 深度链接一键导入模板 {#deeplink-import}
 
-“普通 OpenAI Chat 可用”不代表 Responses API 可用。若出现 404 或响应结构错误，先确认服务是否原生实现 Responses；若没有，就检查本地路由是否开启、端口是否可达、模型映射是否正确。不要寻找旧版教程中的 Wire API 下拉框，当前版本已移除该选项。
+CC Switch v4.0.10+ 支持 `ccswitch://v1/import` 深度链接协议，点击链接即可唤起本地 CC Switch 并弹出**导入预览确认框**（用户核对地址、Key 与脚本正文并点击「导入」后才会写入，不会静默覆盖）。
 
-## 9. 通用 Provider 的使用边界
+!!! warning "安全红线：URL 编码不等于加密，公开页面切勿放真实 API Key"
+    CC Switch 的供应商深度链接协议要求 **`endpoint` 与非空 `apiKey` 同时存在**，缺任一项都会被客户端拒绝导入。请注意：**URL 编码不是加密**，将真实 API Key 拼进深链接可能残留于剪贴板历史、浏览器历史或系统协议处理日志中。因此：
+    - **个人日常配置（最稳妥）**：优先直接在本地 CC Switch 图形界面中手动填写真实 Key；
+    - **个人 / 团队临时导入**：如确需使用深链接，请将下方模板中的 `sk-your-yuhe-api-key` 替换为你在 [雨禾控制台](https://www.yuhe.win/keys) 生成的专属 Key（用完及时清理剪贴板），或使用官方纯本地生成器 [ccswitch.io/deplink.html](https://ccswitch.io/deplink.html)；
+    - **站长 / 内部平台集成**：应在**用户登录后的控制台后端**动态按当前用户拼装链接，切勿将共享密钥写进公开文档或 Git 仓库。
 
-CC Switch 支持用一份通用配置同步到多个应用，但只有满足以下条件才适合：
+### 雨禾 AI 标准导入模板（实核 `v1` 协议字段） {#deeplink-templates}
 
-- 同一 Key 确实有多个协议权限；
-- 每个应用可以单独指定正确 Base URL；
-- 模型映射已明确；
-- 不会用一条 URL 覆盖不同协议；
-- 已分别在每个目标应用验证。
+=== "Claude Code（雨禾国内直连）"
 
-不要为了“少填一次”强行让所有工具共享完全相同的 URL 和模型字段。统一管理的目标是减少错误，不是抹平协议差异。
+    ```text
+    ccswitch://v1/import?resource=provider&app=claude&name=Yuhe%20AI&homepage=https%3A%2F%2Fwww.yuhe.win&endpoint=https%3A%2F%2Fapi.yuhe.win&apiFormat=anthropic&apiKey=sk-your-yuhe-api-key
+    ```
 
-## 10. 模型自动发现
+=== "Codex（雨禾国内直连 · Responses）"
 
-新版 CC Switch 支持通过 OpenAI 兼容 `/v1/models` 尝试获取模型列表。使用时要注意：
+    ```text
+    ccswitch://v1/import?resource=provider&app=codex&name=Yuhe%20AI&homepage=https%3A%2F%2Fwww.yuhe.win&endpoint=https%3A%2F%2Fapi.yuhe.win%2Fv1&apiFormat=openai_responses&apiKey=sk-your-yuhe-api-key
+    ```
 
-- 接口未实现 `/models` 不代表聊天接口不可用；
-- 列表成功也不代表模型支持 Agent 工具调用；
-- 自动发现的模型可能包含当前 Key 无权调用的项目；
-- 最可靠的模型 ID 仍是控制台针对该工具给出的值。
+=== "带双线路备选地址（逗号分隔 `endpoint`）"
 
-模型拉取失败时可以手工填写，不要反复暴露 Key 到非官方测试网站。
+    ```text
+    ccswitch://v1/import?resource=provider&app=claude&name=Yuhe%20AI%20Dual&homepage=https%3A%2F%2Fwww.yuhe.win&endpoint=https%3A%2F%2Fapi.yuhe.win%2Chttps%3A%2F%2Fcf.yuhe.win&apiFormat=anthropic&apiKey=sk-your-yuhe-api-key
+    ```
 
-## 11. 切换后如何确认真正生效
+### 常用实核参数速查 {#deeplink-params}
 
-不要只看 CC Switch 中按钮变色。至少完成以下检查：
+| 参数名（区分大小写） | 必填 | 官方实核说明 |
+| :--- | :---: | :--- |
+| `resource` | 是 | 固定 `provider`（另支持 `mcp` / `prompt` / `skill`） |
+| `app` | 是 | 支持 `claude`、`claude-desktop`、`codex`、`gemini`、`agy`、`copilot`、`grokbuild`、`opencode`、`openclaw`、`hermes`、`pi`、`mcode`、`kimi`、`dsh`、`omp`、`workbuddy`、`zcode`（CodeBuddy、Qoder 暂不支持） |
+| `name` | 是 | 供应商展示名称 |
+| `endpoint` | 须提供 | API 端点地址，支持逗号分隔多个备选 URL（也可放在 `config` 中） |
+| `apiKey` | 须提供 | 非空 API 密钥（须配合 `URLSearchParams` 编码） |
+| `apiFormat` | 否 | `anthropic` / `openai_chat` / `openai_responses` / `gemini_native`；若与目标应用原生格式不同，需开启本地路由 |
+| `model` / `haikuModel` / `sonnetModel` / `opusModel` / `fableModel` | 否 | 默认模型与 Claude 分档模型（`fableModel` 自 v4.0.52 起支持）；使用原版 Claude 模型可全留空，Pi / MiniMax Code / Kimi Code / DeepSeek Harness / Oh My Pi / Copilot CLI / WorkBuddy / ZCode 须填 `model` |
+| `usageScript` / `usageEnabled` | 否 | Base64 后再 URL 编码的余额查询脚本（仅允许请求与 `endpoint` 同源的 HTTPS 接口；v4.0.10 起带 `usageScript` 默认启用，脚本源码会在确认框全文展示） |
 
-1. CC Switch 显示目标 Provider 为活动项；
-2. 关闭旧 CLI 会话；
-3. 新开终端；
-4. 运行目标工具的状态命令；
-5. 检查当前模型或 Provider 显示；
-6. 发送只读、最小测试；
-7. 在服务商控制台检查是否出现对应请求记录。
+---
 
-多数工具需要重启终端或 CLI 才能读取新配置。官方 README 特别说明 Claude Code 支持热切换，但为了排除旧进程缓存，首次验证仍建议新开会话。
+## 5. v4 新增核心能力全景 {#v4-new-features}
 
-## 12. 分层测试
+1. **全新「应用（Apps）」管理页（v4.0.56 重构）**：支持按操作系统选择官方安装方式（`curl` / Homebrew / `npm` / `pnpm` / Yarn / Bun / PowerShell / WinGet），自动发现并追踪同一工具的**多实例路径**（例如系统自带与自定义目录并存），支持原地升级与一键卸载，并新增 Claude Desktop、WorkBuddy、ZCode 入口。
+2. **授权中心（Auth Center · Beta）**：支持登录 GitHub Copilot、ChatGPT、xAI（Grok）、Kimi Code 订阅账号当作供应商（含 Kimi Code 多账号与原生 OAuth 节点保护、隐藏与排序）。
+    !!! caution "账号合规与风控提示"
+        将个人消费级订阅账号（OAuth / Session Token）跨工具桥接使用，可能触发各上游厂商服务条款（ToS）风控或封号风险。**日常高频编码与团队生产环境，强烈建议优先使用雨禾 AI 等标准 API Key 路径**，计费透明、便于按项目隔离与随时吊销轮换，减少账号级风控风险。
+3. **项目（Project）切换器与结构化会话阅读页**：可按代码仓库快速切换活跃项目上下文；内置结构化会话阅读器查看历史对话记录。
+4. **不开本地路由也能统计用量**：v4 支持直接读取各工具本地日志汇总 Token 与费用，并在系统托盘展示订阅额度与重置倒计时，不再强依赖常驻本地代理。
+5. **MCP / Skills / Prompts 统一治理**：新增 MCP 与 Skills 的 **opt-in 独立开关**（勾选后再接管同步，不再强制改动未启用应用的配置）；Skills 同步升级为**原子 staging 替换**，避免同步中断导致技能目录被清空。
 
-### 纯回复
+---
 
-```text
-只回复“连接成功”，不要读取文件或运行命令。
-```
+## 6. 最小可验证验收（首次配置必测） {#minimal-verification}
 
-### 只读项目
+配置完雨禾线路后，建议先用最小只读请求核对你的雨禾 Key 与所选线路是否通畅（通过标准输入 `-H @-` 传递请求头，需 `curl >= 7.55.0`，不将 Key 写入命令历史、环境变量或进程命令行参数），再启动目标 CLI 验收：
 
-```text
-只读取当前项目的 README，并概括用途。不要修改任何文件。
-```
+=== "macOS / Linux（Bash / zsh）"
 
-### 工具调用
+    ```bash
+    YUHE_BASE="https://api.yuhe.win"
+    printf 'YUHE_API_KEY: ' >&2
+    IFS= read -rs YUHE_API_KEY
+    printf '\n' >&2
 
-```text
-读取项目的包管理配置并列出测试命令，不要执行。
-```
+    # 验证国内直连线路与 Key 鉴权（期望输出 200）
+    printf 'Authorization: Bearer %s\n' "$YUHE_API_KEY" | \
+      curl -sS -o /dev/null -w '%{http_code}\n' -H @- "$YUHE_BASE/v1/models"
+    unset YUHE_API_KEY
+    ```
 
-### 写入与测试
+=== "Windows（PowerShell 5.1 / 7+）"
 
-在 Git 干净的测试仓库中执行一个可回滚的小任务。若前三步正常、工具步骤失败，问题通常在模型工具能力或协议转换，而不是 CC Switch 的切换按钮。
+    ```powershell
+    $yuheBase = "https://api.yuhe.win"
+    $secKey = $null
+    $bstr = [IntPtr]::Zero
+    $plainKey = $null
+    try {
+      $secKey = Read-Host "YUHE_API_KEY" -AsSecureString
+      $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secKey)
+      $plainKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+      # 验证国内直连线路与 Key 鉴权（期望输出 200）
+      "Authorization: Bearer $plainKey" | curl.exe -sS -o NUL -w "%{http_code}`n" -H '@-' "$yuheBase/v1/models"
+    } finally {
+      if ($bstr -ne [IntPtr]::Zero) {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+      }
+      Remove-Variable secKey, bstr, plainKey -ErrorAction SilentlyContinue
+    }
+    ```
 
-## 13. 通用配置片段
+拿到 `200` 后，新开终端执行对应工具（例如 Claude Code 输入 `/status` 检查当前 Base URL，或发送 `请只回复 ok`），若开启了本地路由则确认 CC Switch 代理状态页出现对应请求记录。
 
-切换 Provider 时，目标配置文件中可能还有 MCP、插件、权限、环境变量等不应丢失的字段。CC Switch 官方提供“通用配置片段”：
+---
 
-1. 编辑当前已正确工作的 Provider；
-2. 打开通用配置面板；
-3. 从当前 Provider 提取非连接类通用字段；
-4. 新建 Provider 时启用“应用通用配置”；
-5. 切换后检查原有 MCP、权限与插件设置。
+## 7. 数据目录、云同步边界与安全回滚 {#data-dir-and-rollback}
 
-不要把 Key 和 Base URL 当成通用字段传播到所有应用。通用片段适合共享非秘密、跨 Provider 不变的配置。
+CC Switch 的所有配置、快照与日志统一存放在用户主目录的 **`~/.cc-switch/`**（Windows 为 `%USERPROFILE%\.cc-switch\`）：
 
-## 14. 本地路由与热切换
+| 路径 | 作用说明 | 是否建议云同步 |
+| :--- | :--- | :---: |
+| `cc-switch.db` | 主配置数据库（供应商、MCP、Prompts、Skills、设置与历史备份索引） | 支持（建议走内置加密/WebDAV 同步，勿明文传公开仓库） |
+| `backups/live-first-write/` | 首次接管各工具前的**原始配置文件完整备份** | 本地留存 |
+| `live-state.json` | 本机当前运行态与代理接管状态 | **否（设备本地，官方永不同步）** |
+| `codex-login-stash.json` / `*_oauth_auth.json` | 本机 OAuth 与登录态缓存 | **否（设备本地，严禁外传）** |
+| `logs/cc-switch.log` / `logs/crash.log` | 运行与崩溃日志（排障提交 Issue 用，上传前需检查脱敏） | **否** |
 
-CC Switch 的本地路由模式会让目标工具连接本机代理，再由本地代理转发到活动 Provider。它可以减少频繁重写配置，并支持健康检查、故障转移等能力。
+### 两级安全回滚方法 {#rollback}
 
-使用前理解这些影响：
+1. **单次误改即时回滚（UI 内联历史回滚）**：在 CC Switch 应用设置或备份管理中，选中对应应用的自动快照点一键恢复（v4 支持内联历史版本比对与回滚）。
+2. **彻底退出接管并还原接管前配置**：
+    - 先在 CC Switch 中关闭所有应用的 **本地路由 / 聚合模式**（让工具自动写回直连，Claude Desktop 须手动切回直连）；
+    - 如需恢复安装 CC Switch 之前的原版文件，直接从 `~/.cc-switch/backups/live-first-write/` 拷回对应工具配置目录（如 `~/.claude/settings.json`、`~/.codex/config.toml`）；
+    - 最后正常卸载 CC Switch，确认无残留即可。
 
-- CC Switch 需要持续运行；
-- 本地监听端口被占用会导致连接失败；
-- 防火墙可能阻止本地连接；
-- 应用配置显示的是本地地址，不是实际远端地址；
-- 退出 CC Switch 后目标工具可能立即失去连接；
-- 路由日志可能包含请求元数据，应妥善保管。
+---
 
-第一次配置建议先使用普通切换。只有理解请求路径并确实需要热切换时再开启本地路由。
+## 8. 高频真实排障 FAQ {#troubleshooting}
 
-## 15. MCP、Prompts 与 Skills
+??? question "1. Codex 开启聚合模式或切供应商后，提示原供应商不存在或配置未生效？"
+    Codex CLI 会在后台常驻共享守护进程（`app-server`），修改配置后旧进程可能仍缓存旧的 `config.toml`。彻底关闭所有 Codex 窗口后，在终端执行守护进程重启：
 
-CC Switch 可以集中管理多应用的 MCP、Prompt 和 Skill，但这些内容拥有很高权限：
+    ```bash
+    codex app-server daemon restart
+    ```
 
-- MCP 可访问本地文件、数据库或网络服务；
-- Prompt 会影响 Agent 的长期行为；
-- Skill 可能包含脚本和命令；
-- 从 GitHub 或 ZIP 安装不等于代码可信。
+    若仍异常，检查当前终端是否被系统环境变量（如旧的 `OPENAI_BASE_URL` / `OPENAI_API_KEY`）覆盖。
 
-导入前应检查仓库、维护者、版本和脚本。不要因“安装方便”就把未知 Skill 同步到全部编程工具。
+??? question "2. 在 CLI 里用 `/model` 切了模型，为什么 CC Switch 卡片上的模型没跟着变？"
+    这是预期行为。CLI 内部 `/model` 仅影响当前交互会话，不会反向写回 CC Switch 数据库里的供应商定义；如需长期生效，请在 CC Switch 供应商编辑页修改默认模型后重新启用。
 
-## 16. 配置、备份与同步位置
+??? question "3. 点「检测连通」绿了，为什么实际发对话还是报 401 或 404？"
+    CC Switch 的「检测连通」仅检查目标域名和端口网络是否可达，**不验证你的 API Key 是否有效、余额是否充足或模型 ID 是否在雨禾模型广场开放**。请按第 6 节跑一次带 Key 的 `curl` 请求，或直接对照 [通用排错手册](../basics/troubleshooting.md) 与 [模型 ID 404 排查](../basics/openai-model-id-404.md)。
 
-官方 README 给出的主要本地位置：
+??? question "4. Windows + WSL2 下开启本地路由连不上 `127.0.0.1:15721`？"
+    WSL2 默认 NAT 网络模式下，Linux 子系统内的 `127.0.0.1` 指向子系统自身而非宿主机 Windows。若系统为 **Windows 11 22H2 及以上版本**且 WSL 版本支持镜像网络，可在 Windows 用户目录 `.wslconfig` 中启用：
 
-```text
-~/.cc-switch/cc-switch.db
-~/.cc-switch/settings.json
-~/.cc-switch/backups/
-~/.cc-switch/skills/
-~/.cc-switch/skill-backups/
-```
+    ```ini
+    [wsl2]
+    networkingMode=mirrored
+    ```
 
-其中数据库和备份可能含 Provider 连接信息。建议：
+    保存后在 PowerShell 执行 `wsl --shutdown` 重启子系统即可互通；配置路径也可通过 `\\wsl.localhost\<发行版名>\...` 直接在 Windows 侧 CC Switch 指定（旧版 Windows 10 或不支持镜像网络的环境需改用宿主机网关 IP 并放行本机防火墙）。
 
-- 限制目录访问权限；
-- 不上传到公开网盘或 Git 仓库；
-- 开启云同步前确认服务的端到端安全与账号保护；
-- 分享问题截图或数据库前先脱敏；
-- 设备丢失后撤销所有相关 Key。
+??? question "5. 退出 CC Switch 后 Claude Desktop 无法发起对话？"
+    在所有切换式应用中，只有 **Claude Desktop** 在退出 CC Switch 时会保留本地路由配置（其余工具会自动还原为直连）。日常若不想常驻 CC Switch，请将 Claude Desktop 切回 **直连模式** 后再退出。
 
-不要把“存在 SQLite 数据库”理解为“所有字段都已加密”。本地账号安全和磁盘加密仍然重要。
+??? question "6. Linux（Wayland / Nvidia）打开 CC Switch 白屏、黑屏或闪退？"
+    这是 WebKitGTK 4.1 在部分 Wayland 合成器或显卡驱动下的已知渲染问题。可尝试通过环境变量切换渲染后端或关闭 GPU 加速启动：
 
-## 17. 常见错误
+    ```bash
+    # 方案 A：切换 X11 后端
+    CC_SWITCH_GDK_BACKEND=x11 cc-switch
 
-### 切换成功但 CLI 仍用旧配置
+    # 方案 B：禁用 WebKit GPU 合成
+    CC_SWITCH_DISABLE_GPU=1 cc-switch
+    ```
 
-- 旧进程尚未退出；
-- 新终端继承了旧环境变量；
-- 当前活动的是另一个应用标签；
-- 目标工具配置路径被自定义；
-- 旧 Provider 的环境变量优先级更高。
+??? question "7. 开启系统代理（Clash / Mihomo）后，本地路由报 502 或一直转圈？"
+    代理软件接管了发往本机 `127.0.0.1:15721` 的流量导致回环。请在终端环境变量与代理软件「绕过列表」中同时加入 `127.0.0.1,localhost,::1`（`NO_PROXY=127.0.0.1,localhost,::1`）。
 
-彻底退出 CLI，新开终端，检查环境变量与状态信息。
+---
 
-### 401
+## 9. 官方资料与延伸阅读 {#references}
 
-- Key 错误或撤销；
-- Base URL 和 Key 不匹配；
-- 选择了错误协议；
-- 目标工具使用了另一种认证头。
-
-### 404
-
-- Base URL 层级错误；
-- 填入完整 endpoint；
-- Claude/Codex 地址混用；
-- 服务不支持原生 Responses，且未启用本地路由转换，或模型映射错误。
-
-### Model not found
-
-- 模型 ID 错误；
-- 模型映射未配置；
-- Key 没有模型权限；
-- 热切换后客户端菜单仍缓存旧模型。
-
-新开会话并从控制台重新复制模型 ID。
-
-### 本地路由连接被拒绝
-
-- CC Switch 未运行；
-- 监听端口冲突；
-- 本地防火墙拦截；
-- 目标工具仍指向旧端口；
-- 本地代理启动失败。
-
-先关闭本地路由并回到普通 Provider 配置，确认远端接口本身可用。
-
-### 切换后 MCP / 插件丢失
-
-从原 Provider 提取通用配置片段，再应用到新 Provider。操作前备份，不要直接覆盖未知字段。
-
-### 429 / 额度不足
-
-CC Switch 不能绕过服务端限流和余额。减少并发、缩短任务、等待限流恢复并查看平台用量。
-
-## 18. 回滚到原配置
-
-1. 退出目标 CLI；
-2. 在 CC Switch 选择首次导入并保留的原 Provider；
-3. 点击切换；
-4. 新开终端；
-5. 若是官方账号模式，按目标工具要求重新执行 logout/login；
-6. 验证原模型；
-7. 确认恢复后再删除测试 Provider；
-8. 在服务端撤销不用的测试 Key。
-
-如果启用了本地路由，先关闭对应应用的代理接管，再切换回普通配置。
-
-## 19. 卸载前的正确顺序
-
-1. 将每个目标工具切换到可独立运行的 Provider；
-2. 关闭本地路由；
-3. 新开终端确认工具不依赖 CC Switch；
-4. 导出必要的非敏感配置；
-5. 撤销不用的 Key；
-6. 再卸载 CC Switch；
-7. 按需安全删除其数据库与备份目录。
-
-直接卸载而不恢复目标工具配置，可能让 Claude Code、Codex 等仍指向已不存在的本地代理。
-
-## 20. 官方资料
-
-- [CC Switch 官方 GitHub](https://github.com/farion1231/cc-switch)
-- [CC Switch 中文 README](https://github.com/farion1231/cc-switch/blob/main/README_ZH.md)
-- [CC Switch Releases](https://github.com/farion1231/cc-switch/releases)
-- [CC Switch 用户手册](https://github.com/farion1231/cc-switch/tree/main/docs/user-manual/zh)
-- [CC Switch 更新日志](https://github.com/farion1231/cc-switch/blob/main/CHANGELOG.md)
-
-> CC Switch 和目标 CLI 都在快速变化。字段名、支持应用和协议选项以当前官方版本为准；任何“一键导入”完成后，都应在目标工具中独立验证。
+- [CC Switch 官方 GitHub 仓库（`farion1231/cc-switch`）](https://github.com/farion1231/cc-switch) · [官网（ccswitch.io）](https://ccswitch.io)
+- [CC Switch 深度链接在线生成器（`ccswitch.io/deplink.html`）](https://ccswitch.io/deplink.html) · [官方深度链接参数文档](https://github.com/farion1231/cc-switch/blob/main/docs/user-manual/zh/5-faq/5.3-deeplink.md)
+- [CC Switch 社区 CLI 版（`SaladDay/cc-switch-cli`）](https://github.com/SaladDay/cc-switch-cli)
+- **三强选型对比与互链**：[Magpie 多 Agent 模型路由器配置与回滚教程](magpie.md) · [Tokedex 自托管模型路由与成本网关](../self-hosted/tokedex.md)
+- **配套工具教程**：[Claude Code 教程](claude-code.md) · [Codex CLI 教程](codex-cli.md) · [Gemini CLI 教程](gemini-cli.md) · [Grok Build 教程](grok-build.md) · [客户端配置备份](client-config-backup.md) · [通用排错手册](../basics/troubleshooting.md)

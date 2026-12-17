@@ -152,8 +152,45 @@
     }
   }
 
+  function bindCopyMarkdownButtons() {
+    for (const btn of document.querySelectorAll('.yh-copy-md-btn[data-copy-md]')) {
+      if (btn.dataset.yhBound === '1') continue;
+      btn.dataset.yhBound = '1';
+      const originalLabel = btn.textContent || '复制 Markdown';
+      btn.dataset.yhOriginal = originalLabel;
+      let timerId = null;
+
+      btn.addEventListener('click', async () => {
+        const payloadEl = document.querySelector('script.yh-page-md');
+        if (!payloadEl || !payloadEl.textContent) return;
+        let markdown = '';
+        try {
+          markdown = JSON.parse(payloadEl.textContent);
+        } catch {
+          return;
+        }
+        if (typeof markdown !== 'string' || !markdown) return;
+        try {
+          const ok = await copyText(markdown);
+          if (!ok) return;
+          btn.classList.add('is-copied');
+          btn.textContent = '已复制 Markdown ✓';
+          if (timerId !== null) window.clearTimeout(timerId);
+          timerId = window.setTimeout(() => {
+            btn.classList.remove('is-copied');
+            btn.textContent = btn.dataset.yhOriginal || originalLabel;
+            timerId = null;
+          }, 1600);
+        } catch {
+          // Ignore clipboard errors in restricted contexts.
+        }
+      });
+    }
+  }
+
   function onPage() {
     bindCopyChips();
+    bindCopyMarkdownButtons();
     hardenExternalLinks();
     propagateAttributionLinks();
   }
