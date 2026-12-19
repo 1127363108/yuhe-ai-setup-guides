@@ -1,8 +1,11 @@
 ---
 title: Tokedex 自托管模型路由与 Token 成本管理网关配置教程
-description: 覆盖 Artificial Analysis 开源 Tokedex（v0.1.4，MIT）的 Docker 部署、自定义兼容上游（无尾部 /v1、AA_OPERATOR_KEY_、接入雨禾 AI）、分权预算 Key、连接 Claude Code/Codex/Grok Build/OpenCode 与官方排错。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+description: 覆盖 Artificial Analysis 开源 Tokedex（v0.1.9，MIT）的 Docker 部署、自定义兼容上游（无尾部 /v1、AA_OPERATOR_KEY_、接入雨禾 AI）、分权预算 Key、连接 Claude Code/Codex/Grok Build/OpenCode 与官方排错。
+last_verified: 2026-12-19
+last_updated: 2026-12-19
+applies_to: Tokedex v0.1.9（MIT）
+reading_time: 8 分钟
+rollback_level: 备份 gateway-data 卷与 .env 后切换镜像标签
 ---
 
 # Tokedex 自托管部署与多编程 Agent 接入教程
@@ -295,7 +298,10 @@ codex app-server daemon restart
 
 ## 8. 官方资料与相关教程 {#references}
 
-- [Tokedex 官方文档（v0.1.4）](https://tokedex.artificialanalysis.ai/)
+> 📝 **`2026-12-19` 版本速刷（`v0.1.4 → v0.1.9`）**：上游已发布至 **`v0.1.9`（`2026-12-18`，导出 `aa-router e42f0d8dedcc`）**，README 现已补充 `npx @tokedex/cli gateway run --docker` / `tdx gateway run --docker` 一键启动命令，近期模型路由目录也已跟进 GPT-6.3 Astra 与 DeepSeek V4.1 Flash 1214；自定义上游“不带尾部 `/v1`”与 `Qualification` 校验规则保持不变。
+
+- [Tokedex 官方文档](https://tokedex.artificialanalysis.ai/)
+- [Tokedex Releases（含 `v0.1.9`）](https://github.com/ArtificialAnalysis/Tokedex/releases)
 - [Tokedex GitHub 仓库（`ArtificialAnalysis/Tokedex`）](https://github.com/ArtificialAnalysis/Tokedex)
 - [Tokedex 连接编程 Agent 官方文档](https://tokedex.artificialanalysis.ai/gateway/coding-agents)
 - [Tokedex 自定义模型服务器官方文档](https://tokedex.artificialanalysis.ai/gateway/custom-models)

@@ -1,14 +1,19 @@
-# OpenClaw 自托管助手与自定义模型 Provider 配置教程
+---
+title: OpenClaw 自托管助手与自定义模型 Provider 配置教程（v2026.12.16）
+description: 覆盖 OpenClaw 安装、自定义模型 Provider、Gateway 安全与排错，并补充 v2026.12.16 稳定版更新（Gemini Helium/NemoChonk/Mistral 5、防重复执行、内置 Codex 0.179.0 与重置安全校验）。
+last_updated: 2026-12-19
+applies_to: OpenClaw v2026.12.16（稳定版）
+reading_time: 9 分钟
+rollback_level: 升级前备份配置、工作区与数据库目录
+---
 
-> 最后核验：2026-07-24
->
-> 适用范围：OpenClaw 当前稳定版；本机或服务器部署
->
-> 预计用时：30～60 分钟
+# OpenClaw 自托管助手与自定义模型 Provider 配置教程
 
 [← 返回教程目录](../教程总目录.md)
 
 > ⚠️ **警告**：OpenClaw 可以连接聊天渠道、执行命令、操作浏览器和调用外部工具。不要直接在生产账号、重要服务器或包含敏感文件的主目录中试跑。
+
+**直接回答：OpenClaw 通过本机 Gateway 统一纳管模型 Provider、Web Control UI 与聊天渠道；日常跟进建议优先停留在稳定版 `v2026.12.16`（`2026-12-19`），该版本补齐了定时任务防副作用重跑、Gateway 重启去重和内置 Codex `0.179.0`，并支持接入 Hugging Face Llama App 本地模型。**
 
 ## 1. OpenClaw 能做什么
 
@@ -312,9 +317,21 @@ openclaw doctor
 | CLI 改了模型但旧会话没变化 | 会话可能固定了模型；在会话中恢复默认模型或新建会话 |
 | 渠道连接正常但不回复 | 检查白名单、触发规则、管理员和消息平台权限 |
 
-## 13. 官方来源
+## 12.1 `v2026.12.16` 稳定版与 2026-12 生态更新 {#release-2026-12-16}
+
+对照 `openclaw/openclaw` `v2026.12.16`（`2026-12-19` 稳定版）与官方公告，近期关键变化：
+
+- **新模型与本地模型生态**：支持 Gemini Helium、NemoChonk Nano/Flash 及 Mistral 5 Flash/Nano；Mac 端已支持通过 Hugging Face Llama App 挑选下载开源模型并在 OpenClaw 中通过 GUI 或 CLI 直接调用（`2026-12-17` 公告）。
+- **可靠性与防重复副作用**：定时任务在失败或中断且报告“可能已产生变更”时不再自动重试；Gateway 重启后能识别已完成任务，避免二次回复或重复要求重跑；Web 聊天排队消息不再卡死或双发。
+- **内置组件与安全修复**：内置 Codex 升级至 `0.179.0`；清理凭据前的 Reset 流程会先检查目标目录内是否留有工作区和数据库；另新增缓存预热能力（可通过 `openclaw update` 升级体验）。
+- **语音转写**：支持使用 Gemini 在 Voice Call / Talk 中转写语音消息及实时字幕。
+
+> 📝 **说明**：`v2026.12.18-beta.2` 等预发布标签仍在快速迭代，生产或日常主机建议优先跟随稳定版标签。
+
+## 13. 官方来源 {#references}
 
 - [OpenClaw Getting Started](https://docs.openclaw.ai/start/getting-started)
+- [OpenClaw Releases（含 `v2026.12.16`）](https://github.com/openclaw/openclaw/releases)
 - [OpenClaw Model Providers](https://docs.openclaw.ai/concepts/model-providers)
 - [OpenClaw Models](https://docs.openclaw.ai/concepts/models)
 - [OpenClaw Config CLI](https://docs.openclaw.ai/cli/config)

@@ -1,14 +1,19 @@
-# Dify 接入 OpenAI 兼容 API：模型、知识库与工作流完整教程
+---
+title: Dify 接入 OpenAI 兼容 API 与 v1.21.0 升级要点（MCP / External Agents A2A）
+description: 覆盖 Dify 自托管与 Cloud 配置 OpenAI-API-compatible 插件、知识库与工作流，并补充 v1.21.0 破坏性变更（DIFY_AGENT_API_TOKEN、CSV 日志、MySQL 隔离级别）、内置 MCP 与 A2A External Agents。
+last_updated: 2026-12-19
+applies_to: Dify OSS 1.21.0 / Dify Cloud v1.21.0
+reading_time: 10 分钟
+rollback_level: 升级前需备份 Compose、PostgreSQL 与向量卷
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：Dify Cloud 与当前自托管版（插件化模型供应商界面）
->
-> 推荐路径：先完成纯文本模型测试，再配置 Embedding、知识库和工作流
+# Dify 接入 OpenAI 兼容 API：模型、知识库与工作流完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+
+**直接回答：在 Dify 中接入雨禾 AI 等 OpenAI 兼容服务，使用 `OpenAI-API-compatible` 插件并区分“模型 Key”与“应用 Key”；若准备升级到自托管 `1.21.0`（`2026-12-11`），务必提前配置非空的 `DIFY_AGENT_API_TOKEN` / `AGENT_BACKEND_API_TOKEN`，否则受保护的 `dify-agent` 路由会直接返回 HTTP `503`。**
 
 ## 1. Dify 适合什么场景
 
@@ -179,7 +184,7 @@ POST /v1/embeddings
 8. 先用知识库的召回测试检查命中片段；
 9. 再把知识库绑定到应用的知识检索节点。
 
-### 分段建议
+### 分段建议 {#chunking-tips}
 
 - 产品说明、FAQ：以标题和自然段为边界；
 - 长制度文档：可用父子分段，兼顾召回与上下文；
@@ -243,7 +248,7 @@ Rerank 只能重排已召回片段，不能修复完全没有召回到的内容�
 - Completion Mode 选错；
 - 反向代理重写了路径。
 
-### 模型验证通过，应用运行失败
+### 模型验证通过，应用运行失败 {#troubleshoot-model-ok-app-fail}
 
 - 验证请求和正式请求使用了不同能力；
 - 开启了接口不支持的工具、视觉或 JSON 参数；
@@ -252,7 +257,7 @@ Rerank 只能重排已召回片段，不能修复完全没有召回到的内容�
 
 先关闭工具、图片、知识库和流式输出，回到最小纯文本请求定位。
 
-### 知识库一直索引失败
+### 知识库一直索引失败 {#troubleshoot-kb-index-fail}
 
 - 未配置 Text Embedding 模型；
 - 聊天可用但 `/embeddings` 不可用；
@@ -310,10 +315,25 @@ Linux 应使用可从容器网络访问的宿主机地址，并正确配置防�
 
 不要只回退镜像而继续使用已被新版本迁移过的数据库。数据库结构不兼容时必须按官方升级说明恢复配套快照。
 
-## 16. 官方资料
+## 15.1 Dify `1.21.0`（OSS）与 Cloud `v1.21.0` 更新速览 {#dify-1-21-0}
+
+对照 `langgenius/dify` `1.21.0`（`2026-12-11`）Release 与 Dify Cloud `v1.21.0`（`2026-12-17`）公告，升级与选型时重点留意开源版与云端版差异：
+
+- **内置 MCP 服务（默认开启）**：自托管版默认 `OPENAPI_MCP_ENABLED=true`（`POST /openapi/v1/mcp`，支持上传/拉回文件；`OPENAPI_RATE_LIMIT_PER_TOKEN` 默认从 `60` 提到 `500`/分钟），且 `KNOWLEDGE_AGENT_ACCESS_ENABLED=true`（`/mcp/knowledge`），可直接把 Dify 工作区接入 Claude Code、Codex 或 WorkBuddy。
+- **External Agents / A2A 1.0（Cloud 公测 / OSS 默认关闭）**：Dify Cloud `v1.21.0` 已开放公测（粘贴 A2A Agent Card URL 即可编排与 Tracing）；自托管版需在 API、Worker 与 Beat 同步开启 `EXTERNAL_AGENTS_ENABLED=true` 并配置 `EXTERNAL_AGENTS_QUEUE=external_agents` 队列。
+- **Cloud 专属与配额变化**：实时画布协作面向 Professional / Team 套餐；Team 知识文档配额由 `1,000` 提至 `5,000`。
+- **升级 `1.21.0` 必核破坏性变更**：
+  1. **`DIFY_AGENT_API_TOKEN` / `AGENT_BACKEND_API_TOKEN` 改为 fail-closed**：未设置或为空时，受保护的 `dify-agent` 路由返回 HTTP `503`（生产环境必须覆盖 Compose 开发兜底值）；
+  2. **`flask export-app-messages` 已移除**：改用 CSV 格式的 `flask export-app-logs`（支持 `--app-id` / `--agent-id`），并为导出前缀配置 7 天 S3 生命周期；
+  3. **MySQL 隔离级别固定为 `READ COMMITTED`**：须确认 `binlog_format=ROW` 或 `MIXED`（`STATEMENT` 下写事务会失败）；
+  4. **`NEXT_PUBLIC_ENABLE_AGENT_V2_IN_CHATFLOW` 已移除**：Chatflow 改为跟随 `NEXT_PUBLIC_ENABLE_AGENT_V2`（默认 `true`）。
+
+## 16. 官方资料 {#references}
 
 - [Dify 官方文档](https://docs.dify.ai/)
 - [Dify 官方 GitHub 与 Docker Compose 快速开始](https://github.com/langgenius/dify)
+- [Dify `1.21.0` Release Notes](https://github.com/langgenius/dify/releases/tag/1.21.0)
+- [Dify Cloud `v1.21.0` 发布公告](https://dify.ai/zh/blog/dify-cloud-1-21-0)
 - [Dify Marketplace：OpenAI-API-compatible](https://marketplace.dify.ai/plugin/langgenius/openai_api_compatible)
 - [Dify 模型供应商插件说明](https://docs.dify.ai/en/develop-plugin/dev-guides-and-walkthroughs/creating-new-model-provider)
 - [Dify 知识库 API 字段说明](https://docs.dify.ai/api-reference/knowledge-bases/update-knowledge-base)

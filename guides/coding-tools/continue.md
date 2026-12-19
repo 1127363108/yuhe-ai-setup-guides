@@ -1,14 +1,19 @@
-# Continue 接入 OpenAI 兼容 API：YAML 配置、Agent、补全与安全指南
+---
+title: Continue 接入 OpenAI 兼容 API：YAML 配置、Agent、补全与安全指南
+description: 覆盖 Continue VS Code/JetBrains 扩展与 CLI 的 ~/.continue/config.yaml 配置，统一使用 YUHE_API_KEY 秘密引用并区分 IDE 与 CLI 环境变量。
+last_updated: 2026-12-19
+applies_to: Continue 扩展与 CLI（config.yaml）
+reading_time: 7 分钟
+rollback_level: 还原 ~/.continue/config.yaml 备份即可
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：Continue VS Code / JetBrains 扩展与 Continue CLI（`cn`）
->
-> 推荐格式：`~/.continue/config.yaml`；旧 `config.json` 已弃用
+# Continue 接入 OpenAI 兼容 API：YAML 配置、Agent、补全与安全指南
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+
+**直接回答：新版 Continue 使用 `~/.continue/config.yaml` 替代已弃用的 `config.json`，通过 `${{ secrets.YUHE_API_KEY }}` 引用本地 `.env` 中的密钥即可对接雨禾 AI（`https://api.yuhe.win/v1`）；注意 `export` 仅对 CLI 生效，IDE 扩展必须写入本地 `.env`。**
 
 ## 1. Continue 的优势
 
@@ -63,10 +68,10 @@ models:
     provider: openai
     model: 从模型列表复制的准确模型ID
     apiBase: 从控制台复制的OpenAI兼容BaseURL
-    apiKey: ${{ secrets.NEXO_API_KEY }}
+    apiKey: ${{ secrets.YUHE_API_KEY }}
 ```
 
-YAML 使用空格缩进，不要使用 Tab。`${{ secrets.NEXO_API_KEY }}` 是秘密引用，不是需要原样替换成 Key 的普通字符串。
+YAML 使用空格缩进，不要使用 Tab。`${{ secrets.YUHE_API_KEY }}` 是秘密引用，不是需要原样替换成 Key 的普通字符串。
 
 ## 5. 安全保存 API Key
 
@@ -79,13 +84,13 @@ YAML 使用空格缩进，不要使用 Tab。`${{ secrets.NEXO_API_KEY }}` 是�
 内容：
 
 ```dotenv
-NEXO_API_KEY=你的APIKey
+YUHE_API_KEY=你的APIKey
 ```
 
 然后在 YAML 中引用：
 
 ```yaml
-apiKey: ${{ secrets.NEXO_API_KEY }}
+apiKey: ${{ secrets.YUHE_API_KEY }}
 ```
 
 重要区别：
@@ -115,7 +120,7 @@ models:
     provider: openai
     model: 从模型列表复制的准确模型ID
     apiBase: 从控制台复制的OpenAI兼容BaseURL
-    apiKey: ${{ secrets.NEXO_API_KEY }}
+    apiKey: ${{ secrets.YUHE_API_KEY }}
     useResponsesApi: false
 ```
 
@@ -147,7 +152,7 @@ models:
     provider: openai
     model: 从模型列表复制的准确模型ID
     apiBase: 从控制台复制的OpenAI兼容BaseURL
-    apiKey: ${{ secrets.NEXO_API_KEY }}
+    apiKey: ${{ secrets.YUHE_API_KEY }}
     roles:
       - chat
       - edit
@@ -166,7 +171,7 @@ models:
     provider: openai
     model: 从模型列表复制的准确模型ID
     apiBase: 从控制台复制的OpenAI兼容BaseURL
-    apiKey: ${{ secrets.NEXO_API_KEY }}
+    apiKey: ${{ secrets.YUHE_API_KEY }}
     capabilities:
       - tool_use
 ```
@@ -205,7 +210,7 @@ models:
     provider: openai
     model: 从模型列表复制的准确模型ID
     apiBase: 从控制台复制的OpenAI兼容BaseURL
-    apiKey: ${{ secrets.NEXO_API_KEY }}
+    apiKey: ${{ secrets.YUHE_API_KEY }}
     useResponsesApi: false
     roles:
       - chat
@@ -222,7 +227,7 @@ models:
 
 ## 11. 第一次验证
 
-### 重新加载配置
+### 重新加载配置 {#reload-config}
 
 保存 YAML 后重启 IDE，或使用 Continue 当前版本提供的 Reload / 配置刷新入口。
 
@@ -272,7 +277,7 @@ Agent 默认在调用工具前请求许可。工具策略可设为：
 
 ## 14. 常见错误
 
-### 配置不显示
+### 配置不显示 {#troubleshoot-config-missing}
 
 - YAML 缩进错误；
 - 使用 Tab；
@@ -287,7 +292,7 @@ Agent 默认在调用工具前请求许可。工具策略可设为：
 - Key 失效；
 - Base URL 与 Key 不匹配。
 
-注意：`export NEXO_API_KEY=...` 对 IDE 扩展通常无效，只对 CLI 进程生效。
+注意：`export YUHE_API_KEY=...` 对 IDE 扩展通常无效，只对 CLI 进程生效。
 
 ### 404
 

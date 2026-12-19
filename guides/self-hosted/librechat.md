@@ -1,14 +1,19 @@
-# LibreChat 接入 OpenAI 兼容 API：Docker 与 Custom Endpoint 完整教程
+---
+title: LibreChat 接入 OpenAI 兼容 API：Docker 与 Custom Endpoint 完整教程
+description: 覆盖 LibreChat 自托管 Docker 配置 librechat.yaml Custom Endpoint 与 .env（统一使用 YUHE_API_KEY 变量名），避免明文写入密钥。
+last_updated: 2026-12-19
+applies_to: LibreChat Docker 自托管版
+reading_time: 8 分钟
+rollback_level: 备份 librechat.yaml 与数据库卷后回滚镜像
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：LibreChat 当前稳定版，自托管 Docker 部署
->
-> 推荐方式：`librechat.yaml` 定义端点，`.env` 保存密钥
+# LibreChat 接入 OpenAI 兼容 API：Docker 与 Custom Endpoint 完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+
+**直接回答：LibreChat 通过 `librechat.yaml` 定义 Custom Endpoint 并以 `${YUHE_API_KEY}` 引用 `.env` 中的密钥来接入雨禾 AI 等 OpenAI 兼容服务；切勿把真实 Key 硬编码进 `librechat.yaml` 或提交至 Git。**
 
 ## 1. LibreChat 适合什么场景
 
@@ -98,7 +103,7 @@ cache: true
 endpoints:
   custom:
     - name: "yuhe Compatible"
-      apiKey: "${NEXO_API_KEY}"
+      apiKey: "${YUHE_API_KEY}"
       baseURL: "https://api.yuhe.win/v1"
       models:
         default:
@@ -116,7 +121,7 @@ endpoints:
 在 `.env` 中加入：
 
 ```dotenv
-NEXO_API_KEY=YOUR_API_KEY
+YUHE_API_KEY=YOUR_API_KEY
 ```
 
 ## 7. 关键字段说明
@@ -301,7 +306,7 @@ extra_hosts:
 
 ### 16.2 `401 Unauthorized`
 
-- `.env` 中的变量名必须与 `${NEXO_API_KEY}` 完全一致；
+- `.env` 中的变量名必须与 `${YUHE_API_KEY}` 完全一致；
 - 不要在 Key 两端留下空格或中文引号；
 - 确认 Key 有目标模型权限；
 - 重启服务以重新加载环境变量。

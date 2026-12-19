@@ -1,8 +1,11 @@
 ---
 title: llama.cpp 与 llama-server 本地模型 API 完整教程（含 DeepSeek-V4.1-Flash GGUF 与 DeepInfer 选型）
 description: 从安装、GGUF 量化、Chat/Responses API、工具调用、Embedding 到监控安全，补充 DeepSeek-V4.1-Flash-1214 Unsloth GGUF 本地部署示例及 llama.cpp 与 DeepSeek 开源 DeepInfer 的选型边界。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-19
+last_updated: 2026-12-19
+applies_to: llama.cpp 主线（已核验至 b13504）
+reading_time: 10 分钟
+rollback_level: 保留旧版二进制或固定镜像 digest
 ---
 
 # llama.cpp 与 llama-server 本地模型 API 完整教程
@@ -340,6 +343,8 @@ docker run --rm \
 - [ ] 真实上下文长度下内存与首字延迟可接受；
 - [ ] 工具调用、Embedding 或 Rerank 按用途分别验证；
 - [ ] 未向不可信网络开放端口，并记录了 `llama.cpp` 版本与 GGUF 量化文件名。
+
+> 📝 **`2026-12-19` 主线速刷（`b13504`）**：近期 `ggml-org/llama.cpp` 滚动构建已推进至 **`b13504`（`2026-12-19`）**，重点包括 CUDA 端 `MXFP4` 低行矩阵量化算子优化（`b13502`）、OpenCL group norm 融合修复（`b13504`）以及新预览模型 GGUF（如 `NemoChonk-Nano-95B-A7B-Preview-GGUF`）的词表正则初始化兼容。生产或稳定桌面环境建议记录具体构建号（如 `b13504`）以便回退。
 
 官方来源：
 

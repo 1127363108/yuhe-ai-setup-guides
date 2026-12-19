@@ -1,14 +1,19 @@
 ---
-title: Hermes Agent 中文教程：安装、自定义模型、长期记忆与安全配置
-description: 从 Hermes CLI 安装到模型和工具配置，完成只读任务、跨会话记忆验证，并说明 Skills、消息网关、定时任务和权限风险。
+title: Hermes Agent 中文教程：安装、自定义模型、长期记忆与 Hermes Mobile
+description: 从 Hermes CLI 安装到模型和工具配置，完成只读任务、跨会话记忆验证，并补充 v1.0.7 稳定版、Termux APT 通道与 Hermes Mobile 官方客户端（含商店约 50% 加价提醒）。
+last_updated: 2026-12-19
+applies_to: Hermes Agent v1.0.7 / Hermes Mobile（2026-12）
+reading_time: 7 分钟
+rollback_level: 更新前备份配置、记忆与 Skills 目录
 ---
 
 # Hermes Agent 中文教程：安装、自定义模型、长期记忆与安全配置
 
-> 最后核验：2026-11-30。命令依据 Nous Research 当前 README 和官方使用指南。
 > 本文核对公开资料；未绑定聊天平台账号，未执行真实付费模型、消息发送或定时任务。
 
-[← 返回教程总目录](../教程总目录.md)
+[← 返回教程目录](../教程总目录.md)
+
+**直接回答：Hermes Agent 把模型调用、终端工具、跨会话记忆与 Skills 整合在同一套助手环境中，当前稳定版为 `v1.0.7`（`2026-12-17`，汇总 148 个 PR）；新推出的 Hermes Mobile 连接自托管服务器免费，但通过苹果/谷歌应用商店购买云端订阅或额度会比网页端贵约 `50%`。**
 
 ## 1. Hermes 适合谁
 
@@ -136,11 +141,21 @@ hermes update
 
 更新前备份自己的配置、记忆和 Skills，检查是否含凭证，并记录当前版本。交互会话按 CLI 提示退出；消息网关和调度服务需要按各自安装方式停止，关闭一个聊天窗口不代表后台进程已结束。
 
-## 官方资料
+## 7.1 `v1.0.7` 稳定版与 Hermes Mobile 移动端提醒 {#v1-0-7-and-mobile}
+
+- **当前稳定版 `v1.0.7`（`2026-12-17`）**：汇总了自 `v1.0.6` 以来的 148 个 PR，同步覆盖桌面端（macOS Apple Silicon DMG、Windows x64/ARM64/Universal MSIX 与微软商店、Linux AppImage）、CLI、Docker 与 Hermes Cloud；Android / Termux 另有签名 APT 仓库（`aarch64`，分 `stable` 与 `canary` 通道）。
+- **Hermes Mobile（iOS / iPadOS / Android，`2026-12-18`）**：
+  - 支持与桌面端、Web 端和 CLI 同步会话、记忆、Skills 与 Routines，支持语音对话、Slack 集成，推送通知预览采用端到端加密；
+  - **连接自建服务器免费**，不额外收 App 费用；
+  - **计费避坑（商店渠道溢价）**：据 The Decoder 实测报道，在 Apple App Store 与 Google Play 内购 Hermes Cloud 订阅或额度普遍比网页端高（例如美区 App Store 订阅比网页端高约 **`50%`**，德区 App Store 月费 €34.99–€349.99 对比网页端 `$20–$200`；Google Play 略低于 App Store 但仍高于网页直购）。需要云端套餐时优先去网页端下单。
+
+## 官方资料 {#references}
 
 - [项目与安装方式](https://github.com/NousResearch/hermes-agent)
+- [Hermes Agent Releases（含 `v1.0.7`）](https://github.com/NousResearch/hermes-agent/releases)
 - [模型服务配置](https://hermes-agent.nousresearch.com/docs/integrations/providers)
 - [记忆](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)
 - [Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)
 - [安全与隔离](https://hermes-agent.nousresearch.com/docs/user-guide/security)
 - [定时任务](https://hermes-agent.nousresearch.com/docs/user-guide/features/cron)
+- [The Decoder：Hermes Mobile 发布与商店加价对比](https://the-decoder.com/nous-research-launches-hermes-mobile-for-iphone-and-android-but-app-store-subscribers-pay-about-50-percent-more/)

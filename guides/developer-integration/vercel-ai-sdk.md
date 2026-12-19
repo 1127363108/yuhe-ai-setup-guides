@@ -1,14 +1,19 @@
-# Vercel AI SDK 接入 OpenAI 兼容 API：流式、工具调用与 Next.js
+---
+title: Vercel AI SDK 接入 OpenAI 兼容 API 与 HarnessAgent v2 速览
+description: 覆盖 Vercel AI SDK（ai@7.1.15）与 @ai-sdk/openai-compatible 服务端流式、工具调用与 Next.js 配置，并补充 HarnessAgent v2（2026-12-16）持久执行与跨进程控制。
+last_updated: 2026-12-19
+applies_to: ai@7.1.15 / HarnessAgent v2
+reading_time: 8 分钟
+rollback_level: 锁定依赖版本与 lockfile 即可回滚
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：AI SDK Core、`@ai-sdk/openai-compatible` 与 Node.js / Next.js 服务端
->
-> 关键入口：`createOpenAICompatible({ name, apiKey, baseURL })`
+# Vercel AI SDK 接入 OpenAI 兼容 API：流式、工具调用与 Next.js
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+
+**直接回答：服务端接入雨禾 AI 等 OpenAI 兼容服务时使用 `createOpenAICompatible({ name, apiKey, baseURL })` 且仅在服务端实例化；若需在 Next.js/Node 中编排长时崩溃恢复的 Claude Code、Codex、OpenCode 等代理，可关注 AI SDK `7.1`（最新 `ai@7.1.15`）新增的 `HarnessAgent v2` 持久执行能力。**
 
 ## 1. 适用场景
 
@@ -208,7 +213,7 @@ export const compatible = createOpenAICompatible({
 
 确认 `baseURL` 没有重复 `/v1`，并检查兼容包调用的是哪个端点。
 
-### 流结束时报解析错误
+### 流结束时报解析错误 {#troubleshoot-stream-parse-error}
 
 关闭 `includeUsage` 交叉验证。某些服务能流式输出文本，但未实现兼容的 Usage 块。
 
@@ -254,9 +259,22 @@ AI SDK 的方法和返回结构会随大版本演进：
 4. 提交 lockfile；
 5. 异常时整体恢复依赖清单与 lockfile。
 
-## 15. 官方资料
+## 14.1 AI SDK `7.1` 与 `HarnessAgent v2`（持久执行） {#harness-agent-v2}
+
+据 Vercel 官方 `2026-12-03` 发布的 **AI SDK `7.1`**（当前 `ai@7.1.15`，`2026-12-18`）与 `2026-12-16` 变更日志，**`HarnessAgent v2`** 已支持原生持久执行（Durable Execution）：
+
+- **启用持久执行**：向 `new HarnessAgent({ id, harness, world })` 传入稳定 `id` 与轻量级 `World` 后端（如 `@workflow/world-vercel`、本地开发或 Postgres 实现；不传 `world` 则保持非持久模式）。它只依赖轻量 `World` 规范，无需引入完整 Workflow SDK。
+- **跨进程会话控制**：配合共享持久后端，可在不同进程间调用 `agent.prompt()` 排队指令、`agent.steer()` 途中插话纠偏、`agent.cancel()` 取消运行轮次。
+- **已支持适配器**：覆盖 Claude Code、Codex、Cursor、Cline、fx、GitHub Copilot、Grok Build、OpenCode、Pi，以及基于可配置 `ToolLoopAgent` 的原生 AI SDK Harness。
+- **隔离与审批字段**：新增 `mcpServers`、`builtinToolApprovalPolicy`（路径与命令前缀级放行/拒绝/审批）、`sandboxConfig.trustPolicy`（控制工作区指令、Skills 与配置加载）、`reasoning` 以及浏览器端运行支持。
+
+> 📝 **说明**：使用 `@ai-sdk/harness` 配套 `@workflow/world-vercel` 等预览适配器前，请先锁定小版本并在测试环境验证重连与流恢复行为（上游仍在高频修复 `>= 5.8.0` 边界问题）。
+
+## 15. 官方资料 {#references}
 
 - [AI SDK：OpenAI Compatible Providers](https://ai-sdk.dev/providers/openai-compatible-providers)
+- [AI SDK 7.1 发布博客](https://vercel.com/blog/ai-sdk-7-1)
+- [HarnessAgent v2 adds durable execution（Changelog）](https://vercel.com/changelog/harnessagent-v2-durable-execution)
 - [AI SDK Core：Provider Management](https://ai-sdk.dev/docs/ai-sdk-core/provider-management)
 - [AI SDK Core：生成文本](https://ai-sdk.dev/docs/ai-sdk-core/generating-text)
 - [AI SDK Core：工具与 Tool Calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling)

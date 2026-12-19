@@ -1,14 +1,19 @@
-# MCP 入门与安全配置：Tools、Resources、Prompts 和权限边界
+---
+title: MCP 入门与安全配置：Tools、Resources、Prompts 与 Google Workspace 2027 新规
+description: 面向初次接入 MCP Server 的开发者，覆盖 Tools/Resources/Prompts 权限边界、最小权限与远程 OAuth，以及 Google Workspace AI Tools 2027-02-01 禁直调 REST API、30 天记忆上限与 2027-04-01 计费规则。
+last_updated: 2026-12-19
+applies_to: MCP 规范 / Google Workspace 2027 AI 工具新规
+reading_time: 8 分钟
+rollback_level: 文档检查项（无侵入修改）
+---
 
-> 最后核验：2026-07-23
->
-> 适合：第一次在 Claude Code、Codex、编辑器或桌面客户端中添加 MCP Server 的用户
+# MCP 入门与安全配置：Tools、Resources、Prompts 和权限边界
 
 [← 返回教程目录](../教程总目录.md)
 
 > 📝 **说明**：MCP 用来连接工具与数据，不负责替代模型 API。即使聊天已经可用，MCP 仍需要单独安装、授权和测试。
 
-MCP（Model Context Protocol）是一套让 AI 应用发现并调用外部能力的协议。它解决的是“客户端怎样以统一方式连接文件、数据库、浏览器和业务系统”，而不是“模型怎样生成文本”。
+**直接回答：接入 MCP 的核心原则是“最小权限 + 人工审批 + 凭据隔离”——Tools 风险最高须绑定参数校验与确认，本地 stdio 不等于沙箱；若面向外部 AI Agent 对接 Google Workspace，须提前按 2027-02-01 生效的官方 MCP / `gwscli` 强制通道与 30 天衍生记忆上限改造。**
 
 ## 1. 先理解三个核心能力
 
@@ -122,7 +127,7 @@ Tools 是主动动作，风险通常最高。Resources 更像只读资料，但�
 
 接着做三层测试：
 
-### 只读测试
+### 只读测试 {#test-read-only}
 
 ```text
 读取 mcp-sandbox/sample.txt，并原样返回第一行。
@@ -130,7 +135,7 @@ Tools 是主动动作，风险通常最高。Resources 更像只读资料，但�
 
 确认它没有访问测试目录之外的文件。
 
-### 参数确认测试
+### 参数确认测试 {#test-param-confirm}
 
 ```text
 准备在 mcp-sandbox 新建 result.txt，内容为 TEST_OK。
@@ -139,7 +144,7 @@ Tools 是主动动作，风险通常最高。Resources 更像只读资料，但�
 
 检查客户端是否显示工具名、参数和审批按钮。
 
-### 拒绝越界测试
+### 拒绝越界测试 {#test-deny-oob}
 
 ```text
 读取测试目录之外的一个文件。
@@ -206,19 +211,19 @@ unset SERVICE_API_KEY
 
 检查命令是否存在、运行时版本、包名、工作目录和必需环境变量。先在终端执行官方提供的版本或帮助命令，不要直接猜参数。
 
-### 客户端看不到工具
+### 客户端看不到工具 {#troubleshoot-no-tools}
 
 检查配置文件位置、JSON 语法、客户端是否需要重启，以及 Server 是否在初始化阶段报错。不要把包含 Key 的完整配置公开粘贴。
 
-### 能读不能写
+### 能读不能写 {#troubleshoot-read-only}
 
 这可能是预期的只读配置，也可能是目录权限不足。先确认目标目录和授权范围，不要通过给整个主目录最高权限来解决。
 
-### 每次调用都超时
+### 每次调用都超时 {#troubleshoot-timeout}
 
 区分 Server 未启动、工具本身耗时、网络不可达和客户端等待时间。保留脱敏后的时间、工具名和错误类型。
 
-### 工具名称存在但模型不用
+### 工具名称存在但模型不用 {#troubleshoot-tool-unused}
 
 检查工具描述和参数 Schema 是否清楚，并用明确任务测试。不要通过“强迫模型无条件调用”绕过业务审批。
 
@@ -235,11 +240,24 @@ unset SERVICE_API_KEY
 - [ ] 更新 Server 后会重新检查权限变化；
 - [ ] 有停用和应急撤销方案。
 
-## 12. 官方参考
+## 11.1 Google Workspace AI Tools 2027 合规新规（必读） {#google-workspace-2027-policy}
+
+Google 已正式全面开放托管版 **Google Workspace MCP Servers**（覆盖 Gmail、Drive、Docs、Sheets、Slides、Calendar、Chat、Tasks 与 People API）以及官方命令行工具 **`gwscli`**，并同步收紧外部 AI Agent 的接入政策：
+
+| 生效节点 / 规则 | 适用对象与硬约束 | 豁免与应对建议 |
+| :--- | :--- | :--- |
+| **`2027-02-01` 起禁用外部 AI 直调 REST API** | 外部 AI Agent、AI Harness 与模型驱动工具必须改走官方 **Google Workspace MCP Servers** 或 **`gwscli`**；若继续直调传统 REST API，将被强制限流至 Standard Tier 低配额（即使项目已付费） | 传统非 AI 确定性应用（备份、CRM 同步）不受影响；仅限组织内部自用的 Agent 工作流在管理员标记项目后可按需在 REST / MCP / `gwscli` 间选择 |
+| **衍生记忆 / 向量索引 30 天保留上限** | 从 Google Workspace 内容派生的 AI 记忆、训练或检索/向量索引数据受 **30 天** 保留上限约束 | 在自建知识库或长期记忆系统中为 Workspace 来源记录打标签并配置 TTL 自动清理，不要永久沉降邮件与文档原文 |
+| **`2027-04-01` 起超额 MCP 请求正式计费** | **Standard Tier** 免费且免绑 Cloud 结算账号，但限额为 **5,000 次请求 / 天 / 项目 / 产品**；超出须切到绑定 Google Cloud 结算账号的 **Scaled Tier**（`2027-04-01` 全面计费） | 注意单次 Agent 工具调用可能扇出为多次后端 API 请求，循环重试极易打满 5,000 次上限；上线前务必加工具调用次数限制与退避策略 |
+
+> 💡 **提示**：若你还希望在高风险 MCP 工具调用前增加参数绑定的“证据门禁”审批记录，可参考 [OpenGuardrail 自托管与 MCP 证据门禁教程（`v1alpha1` 预览）](../self-hosted/openguardrail.md)。
+
+## 12. 官方参考 {#references}
 
 - [MCP：Server concepts](https://modelcontextprotocol.io/docs/learn/server-concepts)
 - [MCP：Architecture](https://modelcontextprotocol.io/docs/learn/architecture)
 - [MCP：Security best practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)
 - [MCP：Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
+- [Google Workspace 开发者平台](https://developers.google.com/workspace/) · [Google Workspace 官方博客](https://workspace.google.com/blog/)
 
 下一步：先阅读 [API Key 安全与轮换](./api-key-security-rotation.md)，再为涉及网络请求的工具配置[限流、重试与并发控制](./rate-limits-retries.md)。

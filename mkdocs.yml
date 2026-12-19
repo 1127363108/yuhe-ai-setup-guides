@@ -166,6 +166,7 @@ nav:
       - CC Switch: coding-tools/cc-switch.md
       - Magpie: coding-tools/magpie.md
       - WorkBuddy / CodeBuddy 5.0: coding-tools/workbuddy-code.md
+      - Perplexity CLI (perplexity / pplx): coding-tools/perplexity-cli.md
       - Aider: coding-tools/aider.md
       - OpenCode: coding-tools/opencode.md
       - Crush: coding-tools/crush.md
@@ -247,6 +248,7 @@ nav:
       - LiteLLM Proxy: self-hosted/litellm-proxy.md
       - Tokedex 模型路由网关: self-hosted/tokedex.md
       - OpenBot 自托管工作区: self-hosted/openbot.md
+      - OpenGuardrail 证据门禁: self-hosted/openguardrail.md
   - 文档解析:
       - MinerU 4 PDF 与 OCR: document-processing/mineru.md
       - Docling 结构化解析: document-processing/docling.md

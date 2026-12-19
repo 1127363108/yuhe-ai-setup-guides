@@ -102,7 +102,7 @@ def test_guide_markdown_inventory_count():
         p for p in (ROOT / "guides").rglob("*.md")
         if p.name not in excluded and "overrides" not in p.parts
     ]
-    assert len(guides) == 157, f"Expected 157 guide articles, found {len(guides)}"
+    assert len(guides) == 159, f"Expected 159 guide articles, found {len(guides)}"
 
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
@@ -198,7 +198,8 @@ def test_p0_grok_build_tokedex_and_cursor_rebrand():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+        expected_date = "2026-12-19" if key == "tokedex" else "2026-12-15"
+        assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
         assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
@@ -286,7 +287,7 @@ def test_p1_updated_guides_quality():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        expected_date = "2026-12-19" if key == "claude_adv" else "2026-12-15"
+        expected_date = "2026-12-19" if key in ("claude_adv", "llama_cpp") else "2026-12-15"
         assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
@@ -413,7 +414,7 @@ def test_cc_switch_v4_magpie_and_scheme_a_enhancements():
     assert "https://www.yuhe.win/guides/coding-tools/magpie/" in llms_content
     llms_links = re.findall(r"^- \[[^\]]+\]\((https://www\.yuhe\.win/guides/[^)]+)\)", llms_content, flags=re.M)
     assert len(llms_links) == len(set(llms_links)), "llms.txt must not contain duplicate guide URLs"
-    assert len(llms_links) >= 157, f"llms.txt expected >= 157 links (157 guides + toc), found {len(llms_links)}"
+    assert len(llms_links) >= 159, f"llms.txt expected >= 159 links (159 guides + toc), found {len(llms_links)}"
 
     # Homepage must not receive doc meta bar or embedded page markdown; undated legacy page keeps no yh-doc-updated
     index_html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
@@ -489,7 +490,7 @@ def test_batch1_2026_12_19_guides_and_scan_aihot():
     spec.loader.exec_module(scanner)
 
     local_guides = scanner.load_local_guides(ROOT)
-    assert len(local_guides) >= 157
+    assert len(local_guides) >= 159
     sample_items = [
         {
             "id": "demo-1",
@@ -584,3 +585,144 @@ def test_batch1_2026_12_19_guides_and_scan_aihot():
     assert "NEXO_API_KEY" not in texts["codex"]
     assert "Approve for me" in texts["codex"]
     assert "0.179.0" in texts["codex"]
+
+
+def test_batch2_2026_12_19_guides_and_scan_aihot_regressions(monkeypatch):
+    import importlib.util
+    import io
+    from datetime import datetime, timezone
+
+    # 1. Offline regression tests for scripts/scan_aihot.py fixes
+    spec = importlib.util.spec_from_file_location("scan_aihot_b2", ROOT / "scripts" / "scan_aihot.py")
+    assert spec is not None and spec.loader is not None
+    scanner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scanner)
+
+    class _FakeResp:
+        def __init__(self, body: bytes):
+            self._buf = io.BytesIO(body)
+            self.headers = {}
+
+        def read(self) -> bytes:
+            return self._buf.read()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(scanner.urllib.request, "urlopen", lambda *a, **kw: _FakeResp(b"[1,2,3]"))
+    try:
+        scanner._http_get_json("https://example.invalid/items")
+        raise AssertionError("Expected RuntimeError for non-dict JSON payload")
+    except RuntimeError as exc:
+        assert "Expected JSON object" in str(exc)
+
+    dt_utc = scanner._parse_iso_utc("2026-12-18T10:00:00Z")
+    dt_plus = scanner._parse_iso_utc("2026-12-18T18:00:00+08:00")
+    dt_older = scanner._parse_iso_utc("2026-12-18T09:59:59Z")
+    assert dt_utc == dt_plus and dt_older is not None and dt_older < dt_utc
+
+    pages_seq = [
+        {
+            "items": [
+                {"id": "old-1", "discoveredAt": "2026-12-17T00:00:00Z"},
+                {"id": "new-1", "discoveredAt": "2026-12-18T12:00:00Z"},
+            ],
+            "page": {"hasMore": True, "nextCursor": "c2"},
+        },
+        {
+            "items": [
+                {"id": "old-2", "discoveredAt": "2026-12-16T00:00:00Z"},
+            ],
+            "page": {"hasMore": True, "nextCursor": "c3"},
+        },
+    ]
+    calls = []
+
+    def _fake_get(url: str):
+        calls.append(url)
+        return pages_seq[len(calls) - 1]
+
+    monkeypatch.setattr(scanner, "_http_get_json", _fake_get)
+    fetched = scanner.fetch_items(
+        since_dt=datetime(2026, 12, 18, 0, 0, tzinfo=timezone.utc),
+        delay_sec=0,
+    )
+    assert [it["id"] for it in fetched] == ["new-1"]
+    assert len(calls) == 2
+
+    # 2. Batch 2 built-page checks
+    pages = {
+        "openguardrail": ROOT / "site" / "self-hosted" / "openguardrail" / "index.html",
+        "perplexity": ROOT / "site" / "coding-tools" / "perplexity-cli" / "index.html",
+        "mcp_sec": ROOT / "site" / "basics" / "mcp-basics-security" / "index.html",
+        "dify": ROOT / "site" / "self-hosted" / "dify" / "index.html",
+        "openclaw": ROOT / "site" / "self-hosted" / "openclaw" / "index.html",
+        "hermes": ROOT / "site" / "self-hosted" / "hermes-agent" / "index.html",
+        "vercel": ROOT / "site" / "developer-integration" / "vercel-ai-sdk" / "index.html",
+        "tokedex": ROOT / "site" / "self-hosted" / "tokedex" / "index.html",
+        "llamacpp": ROOT / "site" / "local-models" / "llama-cpp-server" / "index.html",
+        "continue": ROOT / "site" / "coding-tools" / "continue" / "index.html",
+        "librechat": ROOT / "site" / "self-hosted" / "librechat" / "index.html",
+    }
+    texts: dict[str, str] = {}
+    htmls: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-19">2026-12-19</time></p>' in content, (
+            f"{key} missing 2026-12-19 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "read -rsp" not in texts[key], f"{key} contains non-portable bash read -rsp"
+
+    assert "v1alpha1" in texts["openguardrail"]
+    assert "v0.1.0-alpha.1" in texts["openguardrail"]
+    assert "guardrailctl mcp" in texts["openguardrail"]
+    assert "1.27.5" in texts["openguardrail"]
+
+    assert "PERPLEXITY_API_KEY" in texts["perplexity"]
+    assert "perplexity login" in texts["perplexity"]
+    assert "v0.2.3" in texts["perplexity"]
+    assert "perplexity computer import --only mcp" in texts["perplexity"]
+
+    assert "2027-02-01" in texts["mcp_sec"]
+    assert "2027-04-01" in texts["mcp_sec"]
+    assert "gwscli" in texts["mcp_sec"]
+    assert "5,000" in texts["mcp_sec"]
+
+    assert "DIFY_AGENT_API_TOKEN" in texts["dify"]
+    assert "EXTERNAL_AGENTS_ENABLED" in texts["dify"]
+    assert "OPENAPI_MCP_ENABLED" in texts["dify"]
+    assert "flask export-app-logs" in texts["dify"]
+
+    assert "v2026.12.16" in texts["openclaw"]
+    assert "0.179.0" in texts["openclaw"]
+
+    assert "v1.0.7" in texts["hermes"]
+    assert "Hermes Mobile" in texts["hermes"]
+    assert "50%" in texts["hermes"]
+
+    assert "HarnessAgent v2" in texts["vercel"]
+    assert "ai@7.1.15" in texts["vercel"]
+    assert "agent.steer()" in texts["vercel"]
+
+    assert "v0.1.9" in texts["tokedex"]
+    assert "b13504" in texts["llamacpp"]
+    assert "MXFP4" in texts["llamacpp"]
+
+    assert "YUHE_API_KEY" in texts["continue"]
+    assert "NEXO_API_KEY" not in texts["continue"]
+    assert "YUHE_API_KEY" in texts["librechat"]
+    assert "NEXO_API_KEY" not in texts["librechat"]
+
+    # Ensure zero remaining legacy NEXO_API_KEY anywhere under guides/
+    for md in (ROOT / "guides").rglob("*.md"):
+        assert "NEXO_API_KEY" not in md.read_text(encoding="utf-8"), f"Legacy NEXO_API_KEY left in {md}"
