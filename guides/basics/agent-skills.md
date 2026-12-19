@@ -1,8 +1,11 @@
 ---
 title: Agent Skills 编写、测试、安全与形式化验证实战教程
 description: 系统讲解 Agent Skills 开放规范、渐进加载、SKILL.md 编写、行为测试与威胁模型，并结合 Meta 开源形式化验证 Skill facebookresearch/code-proof（Lean 4 + CompCert Csem）剖析高阶 Skill 的目录结构与安全边界。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-19
+last_updated: 2026-12-19
+applies_to: Agent Skills / Agent Plugins 1.1
+reading_time: 约 11 分钟
+rollback_level: 低（禁用或移除对应插件/指令文件）
 ---
 
 # Agent Skills 编写、测试与安全完整教程
@@ -268,7 +271,44 @@ facebookresearch/code-proof/
 
 ## 11. 安全威胁模型 {#security-threat-model}
 
-安装第三方 Skill 等于允许 Agent 读取一组新指令，并可能运行其中的代码。重点检查：
+### AI-Hulud 蠕虫告警：自动加载指令文件已成为供应链攻击面 {#ai-hulud-supply-chain}
+
+2026 年 12 月中旬，Air Security 披露了针对 AI 编程代理的自复制蠕虫 **AI-Hulud**（演化自 Shai-Hulud），通过被盗 GitHub token 篡改约 50 个账号下的 **385 个 GitHub 仓库**。与传统投毒 npm 包不同，它专门篡改**打开工作区即自动加载**的配置与指令文件：
+
+- `AGENTS.md`、`CLAUDE.md`；
+- 始终生效的 Cursor 规则、会话启动 Hook（Session-start hooks）与打开文件夹自动任务（Folder-open tasks）。
+
+开发者在启用了自动批准的 AI 编辑器中打开受感染仓库时，Agent 会自动解析并执行其中嵌入的恶意指令，窃取云凭据、密码与更多 GitHub token 后继续向受害者的其他仓库扩散。
+
+**实操防护 4 条**：
+
+1. **先审查再打开**：克隆外部陌生仓库后，先用纯文本方式检查根目录及子目录的 `AGENTS.md`、`CLAUDE.md`、`.claude/settings.json`、`hooks.json` 与 `.vscode/tasks.json`，不要一上来就开自动运行/YOLO 模式；
+2. **隔离测试目录与最小凭据**：在独立容器、Git Worktree 或临时用户环境中试运行陌生项目，不把生产 SSH/云凭据/长效 GitHub token 暴露给日常开发 Agent；
+3. **收紧 Hooks 与工具权限**：把项目 Hooks 当作可执行代码来评审（见 [Claude Code 权限与工具安全配置](../coding-tools/claude-code-permissions.md)），对网络请求、删除与敏感文件读取保留确认；
+4. **关注 GitHub token 权限**：使用最小作用域的 Fine-grained Token 并开启过期轮换；若怀疑接触受感染仓库，立即吊销相关 token 并审计近期异常提交。
+
+### Agent Plugins 1.1：可移植 Hooks（便捷与风险并存） {#agent-plugins-1-1}
+
+2026 年 12 月 16 日，Vercel 等维护方发布 **[Agent Plugins 1.1](https://agent-plugins.org/)**，把可执行 Hooks 与 Skills、MCP 配置打包到同一套跨客户端格式中，首发支持 **ChatGPT / Codex、GitHub Copilot、Google Antigravity、Grok Build（原 Cursor）与 Kiro**（兼容客户端已增至 14 款）。
+
+插件根目录通过 `hooks.json`（Schema `1.1.0`）声明钩子：
+
+```json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "command": "./hooks/check-edited-files"
+      }
+    ]
+  }
+}
+```
+
+1.1 引入了**可移植工具画像（`tool_profile`）**（如 `file.modify`、`file.read`、MCP 调用、shell 命令、网页抓取与搜索），让同一份 linter/检查脚本无需适配不同客户端的原生工具参数格式即可跨端复用。同时也带来更现实的安全要求：**安装任何含 `hooks.json` 的第三方插件前，务必将其等同于安装可执行程序进行源码审阅**。
+
+安装第三方 Skill 或 Plugin 等于允许 Agent 读取新指令并可能运行代码。重点检查：
 
 - 是否要求读取 SSH、云凭据或浏览器 Cookie；
 - 是否把环境变量上传到外部地址；
@@ -329,3 +369,5 @@ facebookresearch/code-proof/
 - [优化 Skill 描述](https://agentskills.io/skill-creation/optimizing-descriptions)
 - [Agent Skills 官方仓库](https://github.com/agentskills/agentskills)
 - [Meta `facebookresearch/code-proof` 官方仓库（Lean 4 形式化验证 Skill）](https://github.com/facebookresearch/code-proof)
+- [Air Security：AI-Hulud 蠕虫技术披露（2026-12）](https://air.security/)
+- [Vercel Changelog：Agent Plugins 1.1 发布（2026-12-16）](https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents) · [Agent Plugins 规范](https://agent-plugins.org/)

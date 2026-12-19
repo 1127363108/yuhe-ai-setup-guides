@@ -1,22 +1,22 @@
 ---
 title: 雨禾 AI · 工具配置教程
-description: 155 篇中文 AI API、Agent 协议、Claude Code、Codex、CC Switch、Magpie、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL 与主流工具配置和排错教程，适配雨禾 AI 双线路。
+description: 157 篇中文 AI API、Agent 协议、Claude Code、Codex、WorkBuddy、OpenBot、CC Switch、Magpie、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL 与主流工具配置和排错教程，适配雨禾 AI 双线路。
 ---
 
 # 雨禾 AI 工具配置教程
 
 <section class="yh-hero" markdown>
 
-<span class="yh-hero__kicker">雨禾 AI 官方文档站 · 持续更新 · 155 篇中文实战指南</span>
+<span class="yh-hero__kicker">雨禾 AI 官方文档站 · 持续更新 · 157 篇中文实战指南</span>
 
 ## 一把雨禾 Key，畅连 100+ 主流 AI 工具
 
 <p class="yh-hero__lead" data-direct-answer="true">
-这里整理了 <strong>155 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
+这里整理了 <strong>157 篇中文实操文档</strong>，覆盖 AI 编程代理、桌面聊天客户端、开发框架、知识库与自动化工作流。每篇教程都从安装讲到首次成功请求，并把协议边界（Chat Completions / Responses / Anthropic Messages）、MCP 权限与 401/404/429/SSE 排错一次讲清。
 </p>
 
 <div class="yh-hero__actions">
-  <a class="md-button md-button--primary" href="教程总目录/">浏览全部 155 篇教程</a>
+  <a class="md-button md-button--primary" href="教程总目录/">浏览全部 157 篇教程</a>
   <a class="md-button yh-hero__key-btn" href="https://www.yuhe.win/keys" target="_blank" rel="noopener noreferrer" data-primary-cta="true">获取雨禾 API Key ↗</a>
   <a class="md-button" href="https://www.yuhe.win/model-plaza" target="_blank" rel="noopener noreferrer">查看模型广场 ↗</a>
 </div>
@@ -48,7 +48,7 @@ description: 155 篇中文 AI API、Agent 协议、Claude Code、Codex、CC Swit
 <a class="guide-card" href="coding-tools/claude-code/">
   <span class="guide-card__icon">⌨️</span>
   <strong>AI 编程工具</strong>
-  <span>Claude Code、Codex CLI、CC Switch、Magpie、Grok Build、Sakana Code、Windsurf、Cline 等 38 篇</span>
+  <span>Claude Code、Codex CLI、WorkBuddy、CC Switch、Magpie、Grok Build、Cline 等 39 篇</span>
 </a>
 
 <a class="guide-card" href="chat-clients/cherry-studio/">
@@ -104,6 +104,8 @@ description: 155 篇中文 AI API、Agent 协议、Claude Code、Codex、CC Swit
 
 | 教程 | 核心内容 |
 |---|---|
+| [WorkBuddy AI / CodeBuddy 5.0](coding-tools/workbuddy-code.md) | 腾讯自定义 OpenAI API 接入、`~/.workbuddy-ai` 与 `~/.codebuddy` 双路径、安全中心与 `agent-harness` 3002 排错 |
+| [CopilotKit OpenBot](self-hosted/openbot.md) | 自托管开源智能体工作区、双许可说明、单容器 Docker/K8s 部署与 `OPENAI_BASE_URL` 网关接入 |
 | [Magpie 多 Agent 模型路由器](coding-tools/magpie.md) | 101 款 Agent、本地四协议网关 `127.0.0.1:3425`、`key=-` 读入与 `magpie://import`、隐私脱敏及配置还原卸载 |
 | [CC Switch 配置切换工具（v4）](coding-tools/cc-switch.md) | 19 款工具纳管、直连/本地路由/聚合三大模式、`ccswitch://` 模板、Apps 多实例与内联回滚 |
 | [Grok Build（`grok` CLI）](coding-tools/grok-build.md) | 预编译安装、自定义 Chat/Responses/Messages 端点、无头模式与 ACP 集成 |
@@ -131,4 +133,4 @@ description: 155 篇中文 AI API、Agent 协议、Claude Code、Codex、CC Swit
 - **默认密钥安全**：所有示例仅使用占位密钥，严禁把真实 Key 粘贴到截图或公开 Issue。
 - **开源共建**：如发现界面或字段更新，欢迎前往 [雨禾教程 GitHub 仓库](https://github.com/1127363108/yuhe-ai-setup-guides/issues) 提交纠错或补充需求。
 
-想一次浏览全部 155 篇分类索引？请进入 [中文教程总目录](教程总目录.md)。
+想一次浏览全部 157 篇分类索引？请进入 [中文教程总目录](教程总目录.md)。

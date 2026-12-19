@@ -1,8 +1,11 @@
 ---
 title: Claude Code 进阶配置：CLAUDE.md、Rules、Skills、Hooks、Subagents、/eval-builder 与 Plugins API
 description: 系统讲解 Claude Code 的 CLAUDE.md、Rules、Skills、Hooks、Subagents 配置边界，并覆盖 /eval-builder 历史 Bug 回归评测、Enterprise Plugins API GA 与 VS Code 集成终端排错。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-19
+last_updated: 2026-12-19
+applies_to: Claude Code v2.1.348–v2.1.353
+reading_time: 约 12 分钟
+rollback_level: 低（调整 settings.json 与插件配置）
 ---
 
 # Claude Code 进阶配置：CLAUDE.md、Rules、Skills、Hooks 与 Subagents
@@ -286,6 +289,24 @@ Claude Code 现已支持在 VS Code 中直接协助排查终端构建与命令�
 | 报错 `Could not locate the Claude CLI on PATH` 或进程秒退 | 独立 `claude` CLI 未装入全局路径，或 VS Code 未继承最新 `PATH` | 在系统终端验证 `claude --version` 可用后，**完全退出并重开 VS Code**（仅关标签页不刷新进程环境） |
 | 应用 Diff 面板卡死且 `Ctrl+C` 无响应 | 终端会话渲染阻塞或扩展通信卡顿 | 新开终端通过 `claude --resume` 接回最近会话，避免丢失已有项目上下文 |
 | 扩展按钮或侧栏无响应 | 扩展版本过旧或窗口状态失步 | 先更新 Claude Code 扩展，再按 `Ctrl/Cmd + Shift + P` 执行 `Developer: Reload Window` |
+
+## 11.1 `v2.1.348–v2.1.353` 实用更新速览与兼容边界 {#recent-releases-2026-12}
+
+近期版本新增了多项直接提升日常工作流与排障效率的能力（与雨禾 AI `ANTHROPIC_BASE_URL` 兼容边界分开标注）：
+
+| 更新项 | 版本 | 实用说明 | 雨禾兼容端点可用性 |
+| :--- | :--- | :--- | :---: |
+| **`UserPromptSubmit` 钩子 `attachments`** | `v2.1.348` | 输入新增随提示发送的图片与文档列表（含图片文件路径），便于钩子先做合规或格式检查 | 可用 |
+| **`CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`** | `v2.1.348` | 设为开启后，`claude -p` 遇到损坏的 `~/.claude.json` 会自动从最新有效备份恢复而非直接退出 | 可用 |
+| **MCP Skills 正式 GA** | `v2.1.353` | 已连接的 MCP 服务器可直接暴露自身 Skills；另 `claude -p --output-format json` 新增 `earlier_results` | 可用 |
+| **`/code-review --stack`** | `v2.1.352` | 一次审查当前分支及其堆叠父分支（配 `--comment` 将每条意见发回对应 PR） | 可用 |
+| **MCP 参数级权限 + `allowLocalPorts` + `pluginRedirects`** | `v2.1.352` | 细则见 [Claude Code 权限与工具安全配置](claude-code-permissions.md) | 可用 |
+| **`OTEL_LOG_TOOL_NAMES`** | `v2.1.352` | 在 OpenTelemetry 事件中记录 MCP、Skill 与插件名（**不含工具输入内容**） | 可用 |
+| **`ctrl+x d` 快速拒绝** | `v2.1.353` | 拒绝被拦网站或命令并直接继续下一条提示 | 可用 |
+| **MCP 事件订阅（opt-in beta）& 内置 Claude Platform 插件** | `v2.1.349` | 订阅服务器事件与交互终端 API 文档搜索（可在 `/plugin` 关闭） | 仅 Pro / Max / Ultra |
+| **全屏图片缩略图、链接悬停与手型光标** | `v2.1.353` | Ghostty / kitty / foot 终端增强（`CLAUDE_CODE_IMAGE_THUMBNAILS=0` 可关） | 官方标注第三方 Provider 除外 |
+
+> 另注：`v2.1.349` 新增了 `CLAUDE_CODE_WEB_SEARCH_MODEL` 用于指定联网搜索摘要模型；`v2.1.353` 提醒 **Claude Opus 4.1 将于 2027-01-08 在 Bedrock 退役**（Vertex 已于 2026-09-14 退役），请用 `/model` 及时切换。
 
 ## 12. 推荐组合与验证清单 {#recommended-setup}
 

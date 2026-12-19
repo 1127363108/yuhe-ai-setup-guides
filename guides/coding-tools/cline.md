@@ -1,14 +1,43 @@
-# Cline 接入 OpenAI 兼容 API：从安装到 Agent 工具调用的完整教程
+---
+title: Cline 接入雨禾 OpenAI 兼容 API 与托管退场迁移教程
+description: 含 Replit 收购后 Cline 托管服务时间线（2026-12-16 停注册、2027-01-15 Credits/ClinePass 退场、2027-02-12 数据删除）、退款入口、Apache 2.0 开源 BYOK 迁移雨禾 AI 分步操作与 VS Code/JetBrains/CLI/Desktop 配置排错。
+last_updated: 2026-12-19
+applies_to: Cline VS Code / JetBrains / CLI / Desktop
+reading_time: 约 8 分钟
+rollback_level: 低（切换 Provider 或删除自定义 Profile）
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：Cline 的 VS Code / Cursor / JetBrains 扩展；OpenAI Compatible 提供商
->
-> 接口要求：至少兼容 OpenAI Chat Completions；Agent 使用还需要可靠的流式输出和工具调用
+# Cline 接入 OpenAI 兼容 API：托管退场迁移与 Agent 工具调用教程
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+**直接回答：** Replit 收购 Cline 后，**Cline 托管账号新注册已于 2026-12-16 关闭，Cline Credits 与 ClinePass 将于 2027-01-15 正式停服（账号数据预计 2027-02-12 前删除）**；但 **Apache 2.0 开源客户端（VS Code、JetBrains、CLI、Desktop）继续保留**，本地任务、规则、MCP 与已保存 API Key 均不受影响。老用户只需升级到最新版 Cline，把 Provider 切换到 `OpenAI Compatible` 并填入 [雨禾 AI](https://www.yuhe.win/keys) 的 `https://api.yuhe.win/v1`（海外加速 `https://cf.yuhe.win/v1`）即可无缝续用。
+
+> ⚠️ **紧急迁移时间表（源自官方 [`docs.cline.bot/joining-replit`](https://docs.cline.bot/joining-replit)）**：
+>
+> - **2026-12-16**：关闭新账号注册、Credits 购买、ClinePass 订阅与自动续费；弃用 Cline Cloud 任务；现役 Cline Teams 购买自动退款（仍可用至 2027-01-15）。
+> - **2027-01-15**：Cline Credits 与 ClinePass 停止运行并从 Provider 列表移除；账号登录、控制台与 Cline Desktop 连接器（如 Gmail）停用。本地历史与自定义 API Key 不受影响。
+> - **2027-02-12 前**：托管账号数据按隐私声明删除。余额退款请直接提交 [官方退款申请页](https://app.cline.bot/refund-request)（勿仅发邮件等待）。
+> - **升级提示**：请务必先将 Cline 更新到最新版本（旧版在 2027-01-15 后会无提示直接失败）；首次安装欢迎页如仍显示 `Sign in with Cline` / `ClinePass` / `Free`，直接跳过并选择自带 API Key 或本地模型。
+
+## 0. 老用户 3 分钟迁移到雨禾 AI {#migrate-from-cline-credits}
+
+<div class="yh-steps" markdown>
+
+1. **先升级客户端并导出/备份重要改动**
+   在 VS Code / JetBrains / Desktop 将 Cline 升至最新版，并提交或备份当前 Git 工作区。
+2. **创建雨禾专用密钥并核对模型 ID**
+   前往 [雨禾 AI 控制台](https://www.yuhe.win/keys) 新建 Cline 专用 API Key，在 [模型广场](https://www.yuhe.win/model-plaza) 复制明确支持 Tool Calling 的模型 ID。
+3. **按运行端切换 Provider（不丢本地任务与 MCP）**
+   - **VS Code / JetBrains**：设置齿轮 ⚙️ → `API Provider` 选 `OpenAI Compatible` → `Base URL` 填 `https://api.yuhe.win/v1`（海外填 `https://cf.yuhe.win/v1`）→ 填入 Key 与 Model ID → 点击 `Verify` 或发一条测试消息。
+   - **Cline Desktop**：侧栏底部 `Settings → Provider → BYOK`，选择对应厂商或 OpenAI Compatible 填入 Key。
+   - **CLI**：运行 `cline auth` 选择 `Bring your own provider` 完成配置（也可按官方文档用 `cline auth -p <provider> -k <KEY> -m <MODEL_ID>` 切换其他内置 BYOK 渠道）。
+4. **本地离线备选（可选）**
+   VS Code 设置选择 `Local Models`、Desktop 选择 `Provider → Local`、CLI 运行 `cline local`（可配合 [Ollama](../local-models/ollama.md) 或 [LM Studio](../local-models/lm-studio.md)）。官方提示最小推荐模型约需 10 GB 内存，主力推荐约 23 GB。
+
+</div>
+
+---
 
 ## 1. Cline 适合什么场景
 
@@ -118,13 +147,13 @@ Cline 的 Model Configuration 可能包含：
 
 ## 8. 第一次验证：按风险从低到高
 
-### 连接测试
+### 连接测试 {#connection-test}
 
 ```text
 只回复“连接成功”，不要读取文件，不要运行命令。
 ```
 
-### 只读测试
+### 只读测试 {#read-only-test}
 
 切到 Plan 模式或拒绝写操作：
 
@@ -132,13 +161,13 @@ Cline 的 Model Configuration 可能包含：
 请概括当前项目的技术栈，只读取必要文件，不做任何修改。
 ```
 
-### 工具调用测试
+### 工具调用测试 {#tool-calling-test}
 
 ```text
 请读取 package.json，并告诉我项目有哪些测试命令。不要执行命令。
 ```
 
-### 小范围修改测试
+### 小范围修改测试 {#small-edit-test}
 
 ```text
 在测试目录新增一个最小测试文件。执行前先列出计划，不安装依赖。
@@ -244,7 +273,7 @@ Checkpoints 不是远程备份，大型仓库还可能占用较多空间。
 
 当前模型或网关只支持普通聊天，没有完整实现原生工具调用。换用控制台明确标注“支持工具调用 / Agent / Cline”的模型。
 
-### 一直重复读文件或调用同一工具
+### 一直重复读文件或调用同一工具 {#repeated-tool-calls}
 
 - 模型不擅长结构化工具调用；
 - 工具结果在网关转发时丢失；
@@ -257,7 +286,7 @@ Checkpoints 不是远程备份，大型仓库还可能占用较多空间。
 
 关闭并行任务、提高 Profile 的请求间隔、缩短上下文并等待限流窗口恢复。
 
-### 流式响应中断
+### 流式响应中断 {#stream-interrupted}
 
 检查网络、代理、服务端超时和 SSE 兼容性。若短回复正常、长任务断开，通常是超时或长连接问题。
 
@@ -271,12 +300,14 @@ Checkpoints 不是远程备份，大型仓库还可能占用较多空间。
 
 不要为了“清配置”直接删除整个 IDE 用户目录，这会连同其他扩展数据一起丢失。
 
-## 16. 官方资料
+## 16. 官方资料 {#official-sources}
 
-- [Cline 安装文档](https://docs.cline.bot/getting-started/installing-cline)
+- [Cline 加入 Replit 与托管退场官方公告（时间线与迁移）](https://docs.cline.bot/joining-replit)
+- [Cline 官方退款申请入口](https://app.cline.bot/refund-request)
 - [Cline OpenAI Compatible 配置](https://docs.cline.bot/provider-config/openai-compatible)
+- [Cline 安装文档](https://docs.cline.bot/getting-started/installing-cline)
 - [Cline 授权与模型选择](https://docs.cline.bot/getting-started/authorizing-with-cline)
 - [Cline Auto Approve](https://docs.cline.bot/features/auto-approve)
 - [Cline Checkpoints](https://docs.cline.bot/core-workflows/checkpoints)
 
-> Cline 更新频繁，字段和菜单名称可能变化。配置原则不变：协议正确、Base URL 正确、Key 正确、模型 ID 正确，再单独验证工具调用。
+> 备选替代工具参考：[OpenCode](opencode.md) · [Kilo Code](kilo-code.md) · [Continue](continue.md) · [CC Switch v4](cc-switch.md)。

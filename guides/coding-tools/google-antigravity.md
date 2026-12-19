@@ -1,12 +1,28 @@
+---
+title: Google Antigravity 安装、磁盘写入修复与 Agent 工作流边界
+description: 含 Antigravity App v2.40.1/v2.41.1 后台异常磁盘写入修复升级提醒、最新 v2.42.0 / CLI v1.5.30 速览、Remote Control/Live Voice//btw 新功能、Agent Plugins 1.1 与 MCP 配置边界。
+last_updated: 2026-12-19
+applies_to: App v2.42.0 / CLI v1.5.30（公开日志）
+reading_time: 约 7 分钟
+rollback_level: 低（仅编辑 MCP 配置与工作区权限）
+---
+
 # Google Antigravity 安装、Agent 工作流与模型边界
 
-> 最后核验：2026-07-24
->
-> 适用范围：Google Antigravity IDE；Windows、macOS、Linux
->
-> 预计用时：15～30 分钟
-
 [← 返回教程目录](../教程总目录.md)
+
+**直接回答：** Google Antigravity 是面向多 Agent 开发流程的编程环境（App + CLI + Web）。**仍在旧版本的用户请优先升级至 App `v2.41.1` 及以上（当前最新公开版本 `v2.42.0`）**，官方已于 `v2.40.1` 与 `v2.41.1` 连续修复活跃会话与长后台命令下的**后台过量磁盘写入（Excessive Background Disk Writes）**问题。Antigravity 仍不提供通用任意 OpenAI 兼容主模型 Base URL 入口，自定义端点任务请搭配 [OpenCode](opencode.md)、[Cline](cline.md) 或 [Magpie](magpie.md) 使用。
+
+> ⚠️ **紧急升级提醒（保护 SSD 寿命）**：官方更新日志确认 **`v2.40.1`（2026-12-14）** 与 **`v2.41.1`（2026-12-15）** 均降低了活跃会话与长时后台命令期间的异常后台磁盘 I/O。尽管异常写入不等同于“必然损坏 SSD”，仍建议立即检查客户端版本并升至 **`v2.42.0`**（注：当前公开更新日志页列出的 CLI 最新版为 `v1.5.30`，以官网更新页实时显示为准）。
+
+### 2026 年 12 月近期重点更新速览 {#recent-updates-2026-12}
+
+| 更新项 | 所在版本 / 范围 | 要点 |
+| :--- | :--- | :--- |
+| **降低后台异常磁盘写入** | App `v2.40.1` / `v2.41.1` | 修复活跃会话与长后台命令中的过度磁盘 I/O |
+| **分区设置、浏览器 Add to Chat、防意外退登** | App `v2.41.2` / `v2.41.3` / `v2.42.0` | 设置页按 Preferences / Agent / System 分区，恢复桌面端内联 HTML 与产物预览 |
+| **五项远程体验更新** | App / Web / CLI 陆续推送 | 侧栏 Remote Control 对话、语音听写、Web 端 Live Voice（双向实时语音）、Web 增强文件查看器、多轮 `/btw` 侧边提问 |
+| **个人 Gemini API Key 与 Agent Plugins 1.1.0** | App `v2.39.0`（2026-12-08） | 支持本地会话分叉、个人 Gemini API Key、合并后 `Request Review` 权限预设与 [Agent Plugins 1.1](../basics/agent-skills.md#agent-plugins-1-1) 可移植 Hooks |
 
 ## 1. Antigravity 是什么
 
@@ -148,9 +164,10 @@ Agent 可以执行终端命令和浏览器操作，因此应把它当作拥有�
 | 浏览器任务失败 | 检查站点登录状态、弹窗和浏览器权限，避免在敏感账户上直接试跑 |
 | 配额不足 | 查看客户端的实时额度提示；切换可用模型或等待额度恢复 |
 
-## 9. 官方来源
+## 9. 官方来源 {#official-sources}
 
-- [Google Antigravity](https://antigravity.google/)
+- [Google Antigravity 官网](https://antigravity.google/)
+- [Antigravity 官方更新日志（App & CLI Changelog）](https://www.antigravity.google/docs/changelog)
 - [Antigravity 官方文档](https://www.antigravity.google/docs/home)
 - [Antigravity IDE Overview](https://www.antigravity.google/docs/ide-overview)
 - [Google Developers Blog：Introducing Google Antigravity](https://developers.googleblog.com/en/build-with-google-antigravity-our-new-agentic-development-platform/)

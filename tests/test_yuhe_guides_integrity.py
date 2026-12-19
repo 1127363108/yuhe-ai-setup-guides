@@ -102,7 +102,7 @@ def test_guide_markdown_inventory_count():
         p for p in (ROOT / "guides").rglob("*.md")
         if p.name not in excluded and "overrides" not in p.parts
     ]
-    assert len(guides) == 155, f"Expected 155 guide articles, found {len(guides)}"
+    assert len(guides) == 157, f"Expected 157 guide articles, found {len(guides)}"
 
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
@@ -286,7 +286,8 @@ def test_p1_updated_guides_quality():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+        expected_date = "2026-12-19" if key == "claude_adv" else "2026-12-15"
+        assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
         assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
@@ -330,7 +331,8 @@ def test_p2_new_and_updated_guides_quality():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-15">2026-12-15</time></p>' in content, (
+        expected_date = "2026-12-19" if key == "skills" else "2026-12-15"
+        assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
         assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
@@ -411,7 +413,7 @@ def test_cc_switch_v4_magpie_and_scheme_a_enhancements():
     assert "https://www.yuhe.win/guides/coding-tools/magpie/" in llms_content
     llms_links = re.findall(r"^- \[[^\]]+\]\((https://www\.yuhe\.win/guides/[^)]+)\)", llms_content, flags=re.M)
     assert len(llms_links) == len(set(llms_links)), "llms.txt must not contain duplicate guide URLs"
-    assert len(llms_links) >= 155, f"llms.txt expected >= 155 links (155 guides + toc), found {len(llms_links)}"
+    assert len(llms_links) >= 157, f"llms.txt expected >= 157 links (157 guides + toc), found {len(llms_links)}"
 
     # Homepage must not receive doc meta bar or embedded page markdown; undated legacy page keeps no yh-doc-updated
     index_html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
@@ -475,3 +477,110 @@ def test_cc_switch_v4_magpie_and_scheme_a_enhancements():
     assert "disconnect" in texts["magpie"]
     assert "../cc-switch/" in htmls["magpie"]
     assert "../../self-hosted/tokedex/" in htmls["magpie"]
+
+
+def test_batch1_2026_12_19_guides_and_scan_aihot():
+    import importlib.util
+
+    # Offline unit test for scripts/scan_aihot.py (no HTTP calls)
+    spec = importlib.util.spec_from_file_location("scan_aihot", ROOT / "scripts" / "scan_aihot.py")
+    assert spec is not None and spec.loader is not None
+    scanner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scanner)
+
+    local_guides = scanner.load_local_guides(ROOT)
+    assert len(local_guides) >= 157
+    sample_items = [
+        {
+            "id": "demo-1",
+            "discoveredAt": "2026-12-18T10:00:00Z",
+            "category": "ai-products",
+            "score": 80,
+            "title": "WorkBuddy Code 5.0 release",
+            "summary": "Custom OpenAI compatible models.json",
+            "links": {"aihot": "https://aihot.news/1", "original": "https://www.workbuddy.ai/"},
+        },
+        {
+            "id": "demo-2",
+            "discoveredAt": "2026-12-18T11:00:00Z",
+            "category": "ai-products",
+            "score": 70,
+            "title": "New open source sandbox gateway",
+            "summary": "Self-host MCP gateway tool",
+            "links": {"aihot": "https://aihot.news/2", "original": "https://example.org/"},
+        },
+    ]
+    report = scanner.build_report(sample_items, local_guides)
+    assert report["totalFetched"] == 2
+    assert report["existingGuideHits"] == 1
+    assert report["newToolCandidates"] == 1
+    md = scanner.render_markdown(report)
+    assert "WorkBuddy Code 5.0" in md and "https://www.workbuddy.ai/" in md
+
+    # Batch 1 built-page checks
+    pages = {
+        "workbuddy": ROOT / "site" / "coding-tools" / "workbuddy-code" / "index.html",
+        "openbot": ROOT / "site" / "self-hosted" / "openbot" / "index.html",
+        "cline": ROOT / "site" / "coding-tools" / "cline" / "index.html",
+        "claude_perm": ROOT / "site" / "coding-tools" / "claude-code-permissions" / "index.html",
+        "claude_adv": ROOT / "site" / "coding-tools" / "claude-code-advanced" / "index.html",
+        "skills": ROOT / "site" / "basics" / "agent-skills" / "index.html",
+        "antigravity": ROOT / "site" / "coding-tools" / "google-antigravity" / "index.html",
+        "opencode": ROOT / "site" / "coding-tools" / "opencode" / "index.html",
+        "codex": ROOT / "site" / "coding-tools" / "codex-cli" / "index.html",
+    }
+    htmls: dict[str, str] = {}
+    texts: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-19">2026-12-19</time></p>' in content, (
+            f"{key} missing 2026-12-19 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "read -rsp" not in texts[key], f"{key} contains non-portable bash read -rsp"
+
+    assert "~/.workbuddy-ai/models.json" in texts["workbuddy"]
+    assert "~/.codebuddy/models.json" in texts["workbuddy"]
+    assert "agent-harness" in texts["workbuddy"]
+    assert "3002" in texts["workbuddy"]
+    assert "-H @-" in texts["workbuddy"]
+    assert "PtrToStringBSTR" in texts["workbuddy"]
+
+    assert "CopilotKit/OpenBot" in texts["openbot"]
+    assert "OPENAI_BASE_URL" in texts["openbot"]
+    assert "COPILOTKIT_OPENAI_API" in texts["openbot"]
+    assert "/var/lib/postgresql" in texts["openbot"]
+    assert "-H @-" in texts["openbot"]
+    assert "PtrToStringBSTR" in texts["openbot"]
+
+    assert "2027-01-15" in texts["cline"]
+    assert "2027-02-12" in texts["cline"]
+    assert "app.cline.bot/refund-request" in htmls["cline"]
+
+    assert "mcp__github__create_pull_request(repo:acme*)" in texts["claude_perm"]
+    assert "allowLocalPorts" in texts["claude_perm"]
+    assert "pluginRedirects" in texts["claude_perm"]
+    assert "v2.1.353" in texts["claude_adv"]
+
+    assert "AI-Hulud" in texts["skills"]
+    assert "Agent Plugins 1.1" in texts["skills"]
+    assert "tool_profile" in texts["skills"]
+
+    assert "v2.40.1" in texts["antigravity"]
+    assert "v2.42.0" in texts["antigravity"]
+    assert "Live Voice" in texts["antigravity"]
+
+    assert "Rune" in texts["opencode"]
+    assert "-opencode.provider.claude-context-caps" in texts["opencode"]
+    assert "SSE4.2" in texts["opencode"]
+
+    assert "YUHE_API_KEY" in texts["codex"]
+    assert "NEXO_API_KEY" not in texts["codex"]
+    assert "Approve for me" in texts["codex"]
+    assert "0.179.0" in texts["codex"]

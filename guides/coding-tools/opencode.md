@@ -1,12 +1,25 @@
-# OpenCode 终端编程智能体自定义 API 接入教程
+---
+title: OpenCode v2.6.0 自定义 API 接入教程：Rust/Rune 架构、压缩阈值与雨禾配置
+description: 基于 OpenCode v2.6.0 官方更新日志与文档的中文实战指南：桌面/Web 迁至 Rust/Rune 架构与硬件/浏览器门槛、自动压缩阈值与插件 opt-out、二级嵌套子代理、MCP Skills/Discovery、雨禾 AI Chat Completions 与 Responses 配置及排错。
+last_updated: 2026-12-19
+applies_to: OpenCode v2.6.0（CLI / Desktop / Web）
+reading_time: 约 10 分钟
+rollback_level: 中（SQLite 迁移仅向前兼容，升级前务必备份）
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：当前 OpenCode CLI/TUI；官方支持自定义 OpenAI 兼容 Provider
+# OpenCode 终端编程智能体自定义 API 接入教程
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+**直接回答：** OpenCode（`v2.6.0`）支持通过 `opencode.json` 原生接入 [雨禾 AI](https://www.yuhe.win/keys) 的 **OpenAI Chat Completions**（`@ai-sdk/openai-compatible`）与 **Responses**（`@ai-sdk/openai`）双协议，国内填 `https://api.yuhe.win/v1`、海外加速填 `https://cf.yuhe.win/v1`。**2026-12-17 发布的 `v2.6.0`** 已将桌面端与嵌入式 Web UI 彻底迁出 Electron 改用 **Rust/Rune 原生架构**，并带来默认两级嵌套子代理、自动压缩对齐官方、Psychoscript GUI 插件与 MCP Server Skills（`<server>:<skill>`）；升级前注意 **SQLite 迁移为不可逆向前迁移**。
+
+!!! warning "v2.6.0 重大变更与升级前置检查（2026-12-17）"
+    - **桌面与 Web UI 架构迁移**：弃用 Electron，切换为 Rust on Rune（官方称安装包最多缩 40%、Windows 常见占用约 40 MB CPU / 90 MB GPU，自动从 `v2.5.1` 迁移；`beta` 桌面通道退役，仅保留 `latest` 与 `dev`）。启用内置浏览器功能时，启动后会后台下载约 134–186 MB 浏览器引擎（关闭 `browser` 可跳过）。
+    - **系统、CPU 与浏览器硬门槛**：Desktop 需 **macOS 13.0+ / Windows 10 1803+ / Linux `glibc 2.31+`**；Linux x64 CPU 需支持 **`SSE4.2 + POPCNT`**，Intel Mac 需 **`AVX`**；嵌入式 `opencode serve` Web UI 需支持 **WebAssembly JSPI** 的浏览器（Chrome/Edge 137+、Firefox 153+、Safari 27+、iOS/iPadOS 27+），且不再使用 `opencode_session` Cookie。
+    - **环境变量变更**：已移除 `OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION`、`OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT`、`OPENCODE_DISABLE_EMBEDDED_WEB_UI` 等旧变量；改用 `OPENCODE_DISABLE_AUTOUPDATE`（禁自动更新）与 `OPENCODE_NO_LOCAL_SERVER`（仅远程模式）。
+    - **自动压缩与 opt-out**：1M 上下文 Claude 模型默认约 **`367,200` tokens** 触发自动压缩（原 850k）；直连 OpenAI Key 将 GPT-6.1+ Sol/Terra 封顶在 `500,000`（旧款 `272,000`）。如需关闭，在 `plugins` 中加入 `"-opencode.provider.claude-context-caps"` 或 `"-opencode.provider.openai-context-caps"`，或手动设置 `limit.context`。
+    - **新增协作与网关能力**：默认**两级嵌套子代理**（`general` 可再派生子代理）、Automations Workbench（取消默认 30 秒超时限制，可显式设 `timeout`）、实验性 Psychoscript GUI 插件（`.js` + `plugin.toml`，`opencode plugin add`）、GPT-6.3 Astra 专用提示词与 `persistent` 模式、TUI 实时缓存命中率与子代理开销统计、MCP Server Skills、默认开启 LiteLLM / Kong AI Gateway 预设及 `providers.<id>.discovery` 自动发现模型。
+    - **SQLite 不可逆迁移**：升级前请先备份 `~/.local/share/opencode/` 与配置文件！
 
 ## 1. 先选对协议包
 
@@ -237,8 +250,9 @@ opencode uninstall --keep-config --keep-data
 
 完全卸载可运行 `opencode uninstall`。撤销不再使用的 Key；回滚后若配置 schema 不兼容，先用最小 Provider 配置测试，不要直接删除会话数据。
 
-## 13. 官方来源
+## 13. 官方来源 {#official-sources}
 
+- [OpenCode v2.6.0 官方更新日志（Rust/Rune 迁移与破坏性变更）](https://opencode.ai/changelog/v2.6.0)
 - [OpenCode 安装与快速开始](https://opencode.ai/docs/)
 - [Providers 与自定义 Provider](https://opencode.ai/docs/providers/)
 - [CLI：upgrade、uninstall、auth](https://opencode.ai/docs/cli/)

@@ -1,25 +1,31 @@
 ---
-title: Codex API Key 配置：Base URL 与 config.toml 完整教程
-description: 配置 Codex CLI 的 API Key、Base URL、config.toml 与 Responses 协议，并排查登录、401、404 和模型错误。
-last_verified: 2026-09-21
+title: Codex API Key 配置：Base URL、config.toml 与 v0.178–0.179 新变化
+description: 配置 Codex CLI 的 API Key、Base URL、config.toml 与 Responses 协议，涵盖 rust-v0.178.0/v0.179.0 更新（GPT-6.3 Astra 默认值、/goal、/persistent、/status 预算预警、Vim 复制）及桌面 Approve for me 与 CLI API Key 差异。
+last_verified: 2026-12-19
+last_updated: 2026-12-19
+applies_to: Codex CLI rust-v0.178.0 / rust-v0.179.0
+reading_time: 约 11 分钟
+rollback_level: 低（注释 config.toml 或切回 codex login）
 ---
 
 # OpenAI Codex CLI 接入兼容 API：Responses 协议完整教程
 
-> 最后核验：2026-09-21
->
-> 本次补充：2026-11-19，仅增补协议验收与故障定位；未执行真实模型调用，不代表全篇重新完成端到端实测。
->
-> 适用范围：当前版本 Codex CLI
->
-> 关键前提：自定义提供方必须支持 OpenAI Responses API
-
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
->
+> 📝 **说明**：本文适用于任何符合 Responses 协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）。
 
-**直接回答：Codex API Key 配置的关键是**把密钥放入环境变量，在 `config.toml` 中声明模型提供方、Base URL 与 Responses 协议，然后用 `/status` 和最小任务核对实际生效配置。还没确定服务是否适配时，先看 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
+**直接回答：** Codex API Key 配置的关键是把密钥放入环境变量 `YUHE_API_KEY`，在 `config.toml` 中声明 `model_providers.yuhe`、`base_url` 与 `wire_api = "responses"`，再用 `/status` 和最小任务核对实际生效配置。**`rust-v0.178.0` / `v0.179.0`（2026-12-15 ~ 17）** 新增了 `/goal`、`/persistent`、`/status` 用量预警（70%/85%）、`Ctrl+X` 后按 `o` 隐藏双侧栏与 `/mcp login` 补全；注意区分 **Codex 桌面应用**的默认 `Approve for me`（ChatGPT 登录时生效）与 **自定义 API Key CLI 模式**的审批行为差异。还没确定服务是否适配时，先看 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
+
+### `rust-v0.178.0 / v0.179.0` 重点变化（区分登录模式） {#recent-releases-0178-0179}
+
+| 变化项 | 版本 | 适用模式与注意边界 |
+| :--- | :--- | :--- |
+| **新对话默认模型切至 `GPT-6.3 Astra`** | `0.178.0` | **仅限未显式配置模型的合格消费者/商业账号**；自定义 `config.toml` 中显式写了 `model` 时不受影响 |
+| **桌面应用默认审批改为 `Approve for me`** | 2026-12-16 | 仅针对 **Codex 桌面应用**（使用 ChatGPT 登录时自动审查不计用量限额；Admin 已设策略不变）。**CLI 自定义 API Key 模式仍以 `approval_policy` 与 `sandbox_mode` 为准** |
+| **`/goal`、`/persistent` 与 `Tab` 引导** | `0.178.0` | 在支持会话中单独运行 `/goal` 再发任务；`/persistent` 切换持久模式，`Tab` 可在等待期间调整当前轮次 |
+| **`/status` 月度消费预警 & `codex exec resume/fork`** | `0.178.0` | 对支持的网关展示月度消费并在 70%/85% 预警；`resume`/`fork` 自动保留已存 model/provider/reasoning effort |
+| **TUI 聚焦模式、Vim 复制、`/mcp login` 补全** | `0.179.0` | `Ctrl+X` 后按 `o` 隐藏双侧栏；选择模式支持 Vim 动作复制与 `Enter` 开链；HTTP 临时失败后下一轮自动恢复 MCP 工具 |
+| **沙箱安全加固** | `0.179.0` | 去除沙箱限制重试命令需**单独再次审批**；修复通过符号链接访问目录时可能绕过只读沙箱的问题 |
 
 ## 1. Codex CLI 是什么
 
@@ -37,7 +43,7 @@ POST /v1/responses
 
 只支持 `/v1/chat/completions` 的接口不能直接用于本教程。即使普通聊天客户端可用，也不代表 Codex 的工具调用、流式事件和 Responses 输入输出格式完整兼容。
 
-可以在[雨禾 AI](https://yuhe.win/keys)创建 API Key，并选择明确标注支持 Codex/Responses 的模型。
+可以在[雨禾 AI](https://www.yuhe.win/keys)创建 API Key，并选择明确标注支持 Codex/Responses 的模型。
 
 ## 3. 安装 Codex CLI
 
@@ -88,24 +94,24 @@ codex --help
 
 ## 5. 设置 API Key 环境变量
 
-本教程把 Key 放在自定义变量 `NEXO_API_KEY` 中。变量名可以自定义，但必须与后面 `env_key` 完全一致。
+本教程把 Key 放在自定义变量 `YUHE_API_KEY` 中。变量名可以自定义，但必须与后面 `env_key` 完全一致。
 
 ### macOS / Linux / WSL
 
 ```bash
-export NEXO_API_KEY="你的APIKey"
+export YUHE_API_KEY="你的APIKey"
 ```
 
 ### Windows PowerShell
 
 ```powershell
-$env:NEXO_API_KEY = "你的APIKey"
+$env:YUHE_API_KEY = "你的APIKey"
 ```
 
 ### Windows CMD
 
 ```bat
-set NEXO_API_KEY=你的APIKey
+set YUHE_API_KEY=你的APIKey
 ```
 
 第一次先使用临时变量。确认配置成功后，再决定是否写入 shell 配置或系统凭据管理工具。
@@ -127,7 +133,7 @@ model_reasoning_effort = "medium"
 [model_providers.yuhe]
 name = "雨禾 AI"
 base_url = "从控制台复制的ResponsesBaseURL"
-env_key = "NEXO_API_KEY"
+env_key = "YUHE_API_KEY"
 wire_api = "responses"
 ```
 
@@ -166,9 +172,9 @@ codex -c 'model_reasoning_effort="high"'
 codex exec -c 'model_reasoning_effort="high"' "解释项目结构，不修改文件"
 ```
 
-这里的 `-c` 是配置覆盖参数，不是模型名的一部分。CI 从平台的 Secret 管理中注入 `NEXO_API_KEY`，不要在流水线正文写入真实密钥。命令行覆盖只影响本次启动；项目配置、profile 和当前会话选择也可能影响最终设置。确认客户端版本支持该值，并检查实际生效配置，不能仅凭回答长短判断思考等级。
+这里的 `-c` 是配置覆盖参数，不是模型名的一部分。CI 从平台的 Secret 管理中注入 `YUHE_API_KEY`，不要在流水线正文写入真实密钥。命令行覆盖只影响本次启动；项目配置、profile 和当前会话选择也可能影响最终设置。确认客户端版本支持该值，并检查实际生效配置，不能仅凭回答长短判断思考等级。
 
-### 等级如何选择
+### 等级如何选择 {#reasoning-effort-levels}
 
 | 等级 | 使用方向 |
 | --- | --- |
@@ -351,16 +357,16 @@ sandbox_mode = "workspace-write"
 
 ### Missing environment variable / Key 未设置
 
-`env_key` 写的是 `NEXO_API_KEY`，环境变量也必须同名。确认变量存在，但不要打印完整 Key：
+`env_key` 写的是 `YUHE_API_KEY`，环境变量也必须同名。确认变量存在，但不要打印完整 Key：
 
 ```bash
-test -n "$NEXO_API_KEY" && echo "Key 已设置" || echo "Key 未设置"
+test -n "$YUHE_API_KEY" && echo "Key 已设置" || echo "Key 未设置"
 ```
 
 PowerShell：
 
 ```powershell
-if ($env:NEXO_API_KEY) { "Key 已设置" } else { "Key 未设置" }
+if ($env:YUHE_API_KEY) { "Key 已设置" } else { "Key 未设置" }
 ```
 
 ### 401 Unauthorized
@@ -392,7 +398,7 @@ if ($env:NEXO_API_KEY) { "Key 已设置" } else { "Key 未设置" }
 
 复制准确模型 ID，区分大小写。显示名称、昵称和模型 ID 不是一回事。
 
-### 请求中途断开
+### 请求中途断开 {#request-interrupted}
 
 先区分断在哪里：
 
@@ -433,7 +439,7 @@ brew upgrade --cask codex
 - [Codex CLI 官方文档](https://developers.openai.com/codex/cli/)
 - [Codex 配置基础](https://developers.openai.com/codex/config-basic/)
 - [Codex 配置参考](https://developers.openai.com/codex/config-reference/)
-- [Codex 官方 GitHub](https://github.com/openai/codex)
+- [Codex 官方 GitHub Releases（`rust-v0.178.0` / `rust-v0.179.0`）](https://github.com/openai/codex/releases)
 
 ## 常见问题 FAQ
 
