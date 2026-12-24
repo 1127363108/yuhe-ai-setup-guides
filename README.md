@@ -18,7 +18,7 @@
 <p>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/stargazers"><img src="https://img.shields.io/github/stars/1127363108/yuhe-ai-setup-guides?style=flat-square&color=F59E0B" alt="GitHub Stars" /></a>
   <a href="https://github.com/1127363108/yuhe-ai-setup-guides/commits/main"><img src="https://img.shields.io/github/last-commit/1127363108/yuhe-ai-setup-guides?style=flat-square&color=10B981" alt="Last Commit" /></a>
-  <img src="https://img.shields.io/badge/中文实战文档-159_篇-0F766E?style=flat-square" alt="159 篇中文文档" />
+  <img src="https://img.shields.io/badge/中文实战文档-163_篇-0F766E?style=flat-square" alt="163 篇中文文档" />
   <img src="https://img.shields.io/badge/支持协议-Chat_%7C_Responses_%7C_Messages-14B8A6?style=flat-square" alt="支持三大标准协议" />
 </p>
 
@@ -29,7 +29,7 @@
   &nbsp;·&nbsp;
   <a href="#-按高频问题直达">🔎 问题直达</a>
   &nbsp;·&nbsp;
-  <a href="#-159-篇完整中文教程目录">📖 全部目录</a>
+  <a href="#-163-篇完整中文教程目录">📖 全部目录</a>
   &nbsp;·&nbsp;
   <a href="#-通用报错速查卡">🛠️ 排错速查</a>
   &nbsp;·&nbsp;
@@ -94,6 +94,9 @@
 
 | 专题教程 | 核心内容 |
 | :--- | :--- |
+| [Pi Coding Agent](./guides/coding-tools/pi.md) | MIT 开源极简高扩展终端代理、`~/.pi/agent/models.json` 四协议端点与 Pi Roam 边界 |
+| [FreeToken](./guides/local-models/freetoken.md) / [Magnitude](./guides/local-models/magnitude.md) | UC Berkeley 弹性显存 MoE（`1919` 端口）与 GPU+RAM+SSD 三层流式引擎（`10100` 端口）双协议接入与选型对比 |
+| [NVIDIA NOCA（研究框架）](./guides/self-hosted/noca.md) | OpenShell 沙箱、宿主机 Router 凭据隔离与 `planner`/`executor` 双 OpenAI 兼容端点 |
 | [OpenGuardrail 证据门禁（`v1alpha1`）](./guides/self-hosted/openguardrail.md) | 阿里开源 Apache-2.0 动作门禁、Hook/MCP 代理与预览边界 |
 | [Perplexity CLI（`perplexity` / `pplx`）](./guides/coding-tools/perplexity-cli.md) | 区分订阅制 Computer 与 API Key 搜索（无自定义 Base URL） |
 | [WorkBuddy AI / CodeBuddy 5.0](./guides/coding-tools/workbuddy-code.md) | 腾讯自定义 OpenAI API 接入、`~/.workbuddy-ai` 与 `~/.codebuddy` 双路径、安全中心与 `3002` 排错 |
@@ -119,7 +122,7 @@
 
 ---
 
-## 📖 159 篇完整中文教程目录
+## 📖 163 篇完整中文教程目录
 
 > 想一次检索全部文章？访问 **[雨禾在线教程站](https://yuhe.win/guides/)** 或查看 **[中文教程总目录](./guides/教程总目录.md)**。
 
@@ -142,7 +145,7 @@
 | **[Qwen Code](./guides/coding-tools/qwen-code.md)** / **[Qoder CLI](./guides/coding-tools/qoder-cli.md)** | 多 Provider 终端代理与受控 Custom Models | ⭐⭐ |
 | **[Windsurf](./guides/coding-tools/windsurf.md)** / **[TRAE](./guides/coding-tools/trae.md)** / **[Kiro](./guides/coding-tools/kiro.md)** | 主流 AI IDE 自定义模型、Specs 与 Hooks | ⭐⭐ |
 | **[Cline](./guides/coding-tools/cline.md)** / **[Continue](./guides/coding-tools/continue.md)** / **[Kilo Code](./guides/coding-tools/kilo-code.md)** | VS Code 插件分角色模型配置与 Agent 验证 | ⭐⭐ |
-| **[Aider](./guides/coding-tools/aider.md)** / **[OpenCode](./guides/coding-tools/opencode.md)** / **[Crush](./guides/coding-tools/crush.md)** / **[goose](./guides/coding-tools/goose.md)** | 开源终端编程助手、分协议配置与 Git 工作流 | ⭐⭐⭐ |
+| **[Aider](./guides/coding-tools/aider.md)** / **[OpenCode](./guides/coding-tools/opencode.md)** / **[Pi](./guides/coding-tools/pi.md)** / **[Crush](./guides/coding-tools/crush.md)** / **[goose](./guides/coding-tools/goose.md)** | 开源终端编程助手、分协议配置与 Git 工作流 | ⭐⭐⭐ |
 | **[OpenHands](./guides/coding-tools/openhands.md)** / **[AionUi](./guides/coding-tools/aionui.md)** / **[Zed](./guides/coding-tools/zed.md)** | 工程 Agent 工作台与编辑器 AI 助手 | ⭐⭐ |
 | **[CC Switch（v4）](./guides/coding-tools/cc-switch.md)** / **[Magpie](./guides/coding-tools/magpie.md)** / **[WorkBuddy / CodeBuddy 5.0](./guides/coding-tools/workbuddy-code.md)** / **[Perplexity CLI](./guides/coding-tools/perplexity-cli.md)** / **[客户端配置备份](./guides/coding-tools/client-config-backup.md)** | 多 CLI 配置切换、101 款 Agent 路由、腾讯 5.0、Perplexity 双 CLI 与安全回滚 | ⭐ |
 | **[REA](./guides/coding-tools/rea.md)** / **[Superpowers](./guides/coding-tools/superpowers.md)** / **[agent-browser](./guides/coding-tools/agent-browser.md)** / **[Repomix](./guides/coding-tools/repomix.md)** / **[Context7](./guides/coding-tools/context7.md)** | 逆向分析、开发工作流、网页自动化与代码打包 | ⭐⭐⭐ |
@@ -163,7 +166,7 @@
 | :--- | :--- | :---: |
 | **[Ollama](./guides/local-models/ollama.md)** / **[LM Studio](./guides/local-models/lm-studio.md)** | 本地一键运行模型与兼容 API 服务 | ⭐ |
 | **[vLLM](./guides/local-models/vllm.md)** / **[SGLang](./guides/local-models/sglang.md)** / **[Xinference](./guides/local-models/xinference.md)** | GPU 高吞吐生产推理、Embedding 与 Rerank | ⭐⭐⭐ |
-| **[llama.cpp / llama-server](./guides/local-models/llama-cpp-server.md)** / **[LocalAI](./guides/local-models/localai.md)** | GGUF 轻量部署与多模态本地兼容服务 | ⭐⭐⭐ |
+| **[llama.cpp / llama-server](./guides/local-models/llama-cpp-server.md)** / **[FreeToken](./guides/local-models/freetoken.md)** / **[Magnitude](./guides/local-models/magnitude.md)** / **[LocalAI](./guides/local-models/localai.md)** | GGUF、弹性显存 MoE、三层流式卸载与多模态本地兼容服务 | ⭐⭐⭐ |
 
 ### 🏠 自托管平台与知识库 `guides/self-hosted/`
 
@@ -171,7 +174,7 @@
 | :--- | :--- | :---: |
 | **[Dify](./guides/self-hosted/dify.md)** / **[FastGPT](./guides/self-hosted/fastgpt.md)** / **[RAGFlow](./guides/self-hosted/ragflow.md)** / **[MaxKB](./guides/self-hosted/maxkb.md)** | 企业级 RAG 知识库、工作流与应用发布 | ⭐⭐⭐ |
 | **[Open WebUI](./guides/self-hosted/open-webui.md)** / **[LibreChat](./guides/self-hosted/librechat.md)** / **[AnythingLLM](./guides/self-hosted/anythingllm.md)** | 多用户自托管聊天平台与本地文档问答 | ⭐⭐ |
-| **[Tokedex](./guides/self-hosted/tokedex.md)** / **[OpenBot](./guides/self-hosted/openbot.md)** / **[OpenGuardrail](./guides/self-hosted/openguardrail.md)** / **[LiteLLM Proxy](./guides/self-hosted/litellm-proxy.md)** / **[LightRAG](./guides/self-hosted/lightrag.md)** | 模型路由与成本网关、自托管 Agent 工作区、证据门禁、统一代理与知识图谱检索 | ⭐⭐⭐ |
+| **[Tokedex](./guides/self-hosted/tokedex.md)** / **[OpenBot](./guides/self-hosted/openbot.md)** / **[OpenGuardrail](./guides/self-hosted/openguardrail.md)** / **[NVIDIA NOCA](./guides/self-hosted/noca.md)** / **[LiteLLM Proxy](./guides/self-hosted/litellm-proxy.md)** / **[LightRAG](./guides/self-hosted/lightrag.md)** | 模型路由与成本网关、自托管 Agent 工作区、证据门禁、Computer Use 安全研究框架、统一代理与知识图谱检索 | ⭐⭐⭐ |
 | **[OpenClaw](./guides/self-hosted/openclaw.md)** / **[AstrBot](./guides/self-hosted/astrbot.md)** / **[LangBot](./guides/self-hosted/langbot.md)** | 多平台消息机器人、渠道网关与插件扩展 | ⭐⭐⭐ |
 
 ### 🧑‍💻 SDK 与 Agent 开发框架 `guides/developer-integration/`

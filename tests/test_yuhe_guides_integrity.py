@@ -102,7 +102,7 @@ def test_guide_markdown_inventory_count():
         p for p in (ROOT / "guides").rglob("*.md")
         if p.name not in excluded and "overrides" not in p.parts
     ]
-    assert len(guides) == 159, f"Expected 159 guide articles, found {len(guides)}"
+    assert len(guides) == 163, f"Expected 163 guide articles, found {len(guides)}"
 
 
 def test_mkdocs_config_uses_yuhe_subpath_and_own_repo():
@@ -896,3 +896,55 @@ def test_batch2_2026_12_24_canonical_www_keys_links():
     assert "https://yuhe.win/keys" not in (ROOT / "README.md").read_text(encoding="utf-8"), (
         "Non-canonical https://yuhe.win/keys left in README.md"
     )
+
+
+def test_batch3_2026_12_24_new_s_tier_guides():
+    cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "163 篇中文" in cfg, "mkdocs.yml site_description must reflect 163 guides"
+
+    pages = {
+        "pi": ROOT / "site" / "coding-tools" / "pi" / "index.html",
+        "freetoken": ROOT / "site" / "local-models" / "freetoken" / "index.html",
+        "magnitude": ROOT / "site" / "local-models" / "magnitude" / "index.html",
+        "noca": ROOT / "site" / "self-hosted" / "noca" / "index.html",
+    }
+    texts: dict[str, str] = {}
+    htmls: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-24">2026-12-24</time></p>' in content, (
+            f"{key} missing 2026-12-24 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "read -rsp" not in texts[key], f"{key} contains non-portable bash read -rsp"
+        assert "PtrToStringAuto" not in texts[key], f"{key} contains unsafe PtrToStringAuto"
+        assert "https://www.yuhe.win/keys" in htmls[key], f"{key} missing canonical www.yuhe.win/keys link"
+
+    assert "earendil-works/pi" in texts["pi"]
+    assert "~/.pi/agent/models.json" in texts["pi"]
+    assert "Pi Roam" in texts["pi"]
+    assert "PtrToStringBSTR" in texts["pi"]
+
+    assert "FlashML-org/FreeToken" in texts["freetoken"]
+    assert "127.0.0.1:1919" in texts["freetoken"]
+    assert "ft serve" in texts["freetoken"]
+    assert "ft launch" in texts["freetoken"]
+
+    assert "magnitudedev/magnitude" in texts["magnitude"]
+    assert "127.0.0.1:10100" in texts["magnitude"]
+    assert "/inference/v1" in texts["magnitude"]
+    assert "/inference/anthropic" in texts["magnitude"]
+    assert "magnitude serve" in texts["magnitude"]
+
+    assert "NVIDIA/NOCA" in texts["noca"]
+    assert "OpenShell" in texts["noca"]
+    assert "noca/planning" in texts["noca"]
+    assert "noca/general" in texts["noca"]
+    assert "noca router probe" in texts["noca"]
+    assert "实验性安全研究框架" in texts["noca"]

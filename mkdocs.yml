@@ -1,5 +1,5 @@
 site_name: 雨禾 AI · 工具配置教程
-site_description: 157 篇中文 AI API、Agent 协议、Claude Code、Codex、WorkBuddy、OpenBot、CC Switch、Magpie、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
+site_description: 163 篇中文 AI API、Agent 协议、Claude Code、Codex、Pi、FreeToken、Magnitude、NVIDIA NOCA、WorkBuddy、OpenBot、OpenGuardrail、Perplexity CLI、CC Switch、Magpie、Grok Build、Sakana Code、Tokedex、Modal Sandboxes、OpenRouter MCP、Base URL、桌面客户端配置与排错实战教程，适配雨禾 AI 国内直连与海外加速双线路。
 site_author: 雨禾 AI
 site_url: https://www.yuhe.win/guides/
 repo_name: 1127363108/yuhe-ai-setup-guides
@@ -167,6 +167,7 @@ nav:
       - Magpie: coding-tools/magpie.md
       - WorkBuddy / CodeBuddy 5.0: coding-tools/workbuddy-code.md
       - Perplexity CLI (perplexity / pplx): coding-tools/perplexity-cli.md
+      - Pi Coding Agent: coding-tools/pi.md
       - Aider: coding-tools/aider.md
       - OpenCode: coding-tools/opencode.md
       - Crush: coding-tools/crush.md
@@ -180,6 +181,8 @@ nav:
       - Ollama: local-models/ollama.md
       - LM Studio: local-models/lm-studio.md
       - llama.cpp / llama-server: local-models/llama-cpp-server.md
+      - FreeToken 弹性显存引擎: local-models/freetoken.md
+      - Magnitude 三层流式引擎: local-models/magnitude.md
       - LocalAI: local-models/localai.md
       - vLLM: local-models/vllm.md
       - SGLang: local-models/sglang.md
@@ -249,6 +252,7 @@ nav:
       - Tokedex 模型路由网关: self-hosted/tokedex.md
       - OpenBot 自托管工作区: self-hosted/openbot.md
       - OpenGuardrail 证据门禁: self-hosted/openguardrail.md
+      - NVIDIA NOCA 安全研究框架: self-hosted/noca.md
   - 文档解析:
       - MinerU 4 PDF 与 OCR: document-processing/mineru.md
       - Docling 结构化解析: document-processing/docling.md
