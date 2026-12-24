@@ -1,8 +1,11 @@
 ---
 title: Cursor（现已更名为 Grok Build）API Key 配置：Override Base URL、验证与 Agent 限制
 description: Cursor 已于 2026-11-30 正式更名为 Grok Build。本文保留原链接，说明更名兼容边界、桌面版 BYOK 与 Override Base URL 配置及 Agent 限制，并导流至 Grok Build 终端与多协议配置教程。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Grok Build 桌面版（原 Cursor BYOK）
+reading_time: 约 8 分钟
+rollback_level: 低（关闭 Override Base URL 即可回退）
 ---
 
 # Cursor（现已更名为 Grok Build）接入自定义 OpenAI 兼容 API：配置、验证与限制说明
@@ -184,6 +187,16 @@ Agent 会读取代码、发送工具定义、调用终端并进行多轮交互�
 - 不把 `.env`、私钥、云凭据、数据库导出文件主动附加到 Chat；
 - 若组织要求请求必须直连自定义网关或自托管代理，优先使用 [Grok Build（`grok` CLI）](grok-build.md) 或前置 [Tokedex 模型路由网关](../self-hosted/tokedex.md)。
 
+### CVE-2026-70094：打开陌生文件夹零点击 RCE 风险与防护 {#cve-2026-70094}
+
+> ⚠️ **高危安全预警（2026-12-21 披露）**：Pluto Security 披露了波及多款 VS Code 分支 AI IDE 的零点击远程代码执行漏洞 **`CVE-2026-70094`**（源于底层 VS Code 内置 JavaScript Debugger 绕过 Restricted Mode 信任检查，打开不受信任文件夹即可在弹窗询问前执行恶意代码）。微软已于 `2026-11-10` 在上游 **VS Code `1.145.3`** 修复该漏洞，但衍生桌面编辑器存在同步滞后——Pluto 报告实测 **Grok Build 桌面版（原 Cursor，`3.34.14`）** 于 `2026-12-13` 测试时仍受影响（截至 `2026-12-21` 披露表仍待厂商确认修复版本；注意：此漏洞影响的是 VS Code 分支桌面编辑器，不涉及开源 Rust 终端 [`grok` CLI](grok-build.md)）。
+
+**实操自查、升级与隔离防护动作**：
+
+1. **核查底层 VS Code 版本并第一时间升级**：检查桌面版安装目录中的 `product.json`（确认所基于的 VS Code 版本是否已达 **`>= 1.145.3`**），并在厂商发布包含该修复的新版后立即升级至已修复最低安全版本（切勿锁定在受影响旧版本）；
+2. **未确认合入修复前严禁直接打开陌生仓库**：在确认已升级至修复版之前，**把“用桌面 IDE 打开陌生文件夹看一眼”视同直接运行代码**——陌生开源仓库或外发压缩包请先通过浏览器、纯文本工具、或在一次性容器 / 虚拟机中隔离审阅；
+3. **最小权限与疑似触发回滚**：切勿在保存着生产 SSH 私钥、云凭据或全权限 API Key 的主力用户目录下试跑陌生项目；若曾在未修复版本中直接打开过可疑外部仓库，应立即关闭编辑器、核查异常子进程与持久化启动项，并按 [API Key 泄露应急响应](../basics/api-key-leak-response.md) 轮换本机暴露的凭据与 API Key。
+
 ## 11. 常见错误 {#troubleshooting}
 
 更详细的模型列表与 Agent 排错步骤见 [Cursor（现 Grok Build）自定义模型不可用排查](cursor-model-availability.md)。
@@ -254,6 +267,7 @@ Agent 会读取代码、发送工具定义、调用终端并进行多轮交互�
 - [Cursor / Grok Build 下载页](https://cursor.com/downloads)
 - [Cursor API Keys 文档](https://docs.cursor.com/settings/api-keys)
 - [Cursor 隐私与安全说明](https://docs.cursor.com/account/privacy)
+- [Pluto Security：CVE-2026-70094 多款 VS Code 分支 AI IDE 零点击 RCE 披露（2026-12-21）](https://pluto.security/blog/ai-ides-zero-click-rce/)
 
 ## 常见问题 FAQ {#faq}
 

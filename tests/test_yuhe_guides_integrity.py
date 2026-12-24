@@ -198,7 +198,13 @@ def test_p0_grok_build_tokedex_and_cursor_rebrand():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        expected_date = "2026-12-19" if key == "tokedex" else "2026-12-15"
+        expected_dates = {
+            "tokedex": "2026-12-19",
+            "cursor": "2026-12-24",
+            "grok_build": "2026-12-15",
+            "cursor_avail": "2026-12-15",
+        }
+        expected_date = expected_dates[key]
         assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
@@ -332,7 +338,14 @@ def test_p2_new_and_updated_guides_quality():
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        expected_date = "2026-12-19" if key == "skills" else "2026-12-15"
+        expected_dates = {
+            "skills": "2026-12-24",
+            "modal": "2026-12-15",
+            "openrouter_mcp": "2026-12-15",
+            "sakana": "2026-12-15",
+            "llamaindex": "2026-12-15",
+        }
+        expected_date = expected_dates[key]
         assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
@@ -532,14 +545,26 @@ def test_batch1_2026_12_19_guides_and_scan_aihot():
     }
     htmls: dict[str, str] = {}
     texts: dict[str, str] = {}
+    expected_batch1_dates = {
+        "workbuddy": "2026-12-19",
+        "openbot": "2026-12-19",
+        "cline": "2026-12-19",
+        "claude_perm": "2026-12-19",
+        "claude_adv": "2026-12-19",
+        "skills": "2026-12-24",
+        "antigravity": "2026-12-24",
+        "opencode": "2026-12-19",
+        "codex": "2026-12-19",
+    }
     for key, path in pages.items():
         assert path.is_file(), f"Missing built page: {path}"
         content = path.read_text(encoding="utf-8")
         htmls[key] = content
         texts[key] = _visible_text(content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-19">2026-12-19</time></p>' in content, (
-            f"{key} missing 2026-12-19 last_updated badge"
+        expected_date = expected_batch1_dates[key]
+        assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
+            f"{key} missing {expected_date} last_updated badge"
         )
         assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
         assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
@@ -669,14 +694,28 @@ def test_batch2_2026_12_19_guides_and_scan_aihot_regressions(monkeypatch):
     }
     texts: dict[str, str] = {}
     htmls: dict[str, str] = {}
+    expected_batch2_dates = {
+        "openguardrail": "2026-12-19",
+        "perplexity": "2026-12-19",
+        "mcp_sec": "2026-12-19",
+        "dify": "2026-12-19",
+        "openclaw": "2026-12-24",
+        "hermes": "2026-12-19",
+        "vercel": "2026-12-19",
+        "tokedex": "2026-12-19",
+        "llamacpp": "2026-12-19",
+        "continue": "2026-12-19",
+        "librechat": "2026-12-19",
+    }
     for key, path in pages.items():
         assert path.is_file(), f"Missing built page: {path}"
         content = path.read_text(encoding="utf-8")
         htmls[key] = content
         texts[key] = _visible_text(content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-19">2026-12-19</time></p>' in content, (
-            f"{key} missing 2026-12-19 last_updated badge"
+        expected_date = expected_batch2_dates[key]
+        assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
+            f"{key} missing {expected_date} last_updated badge"
         )
         assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
         assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
@@ -726,3 +765,56 @@ def test_batch2_2026_12_19_guides_and_scan_aihot_regressions(monkeypatch):
     # Ensure zero remaining legacy NEXO_API_KEY anywhere under guides/
     for md in (ROOT / "guides").rglob("*.md"):
         assert "NEXO_API_KEY" not in md.read_text(encoding="utf-8"), f"Legacy NEXO_API_KEY left in {md}"
+
+
+def test_batch1a_2026_12_24_security_and_openclaw_updates():
+    pages = {
+        "skills": ROOT / "site" / "basics" / "agent-skills" / "index.html",
+        "openclaw": ROOT / "site" / "self-hosted" / "openclaw" / "index.html",
+        "cursor": ROOT / "site" / "coding-tools" / "cursor" / "index.html",
+        "antigravity": ROOT / "site" / "coding-tools" / "google-antigravity" / "index.html",
+    }
+    texts: dict[str, str] = {}
+    htmls: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-24">2026-12-24</time></p>' in content, (
+            f"{key} missing 2026-12-24 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+
+    assert "LeaderboardCoup" in texts["skills"]
+    assert "3,778" in texts["skills"]
+    assert "6,247" in texts["skills"]
+    assert 'id="leaderboardcoup-skills-sh"' in htmls["skills"]
+    assert "research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" in htmls["skills"]
+
+    assert "v2026.12.19" in texts["openclaw"]
+    assert "v2026.12.18" in texts["openclaw"]
+    assert "LeaderboardCoup" in texts["openclaw"]
+    assert "QClaw" in texts["openclaw"]
+    assert "2026-12-24 00:00" in texts["openclaw"]
+    assert "docs.openclaw.ai/releases/2026.12.19" in htmls["openclaw"]
+
+    assert "CVE-2026-70094" in texts["cursor"]
+    assert "1.145.3" in texts["cursor"]
+    assert "3.34.14" in texts["cursor"]
+    assert "product.json" in texts["cursor"]
+    assert 'id="cve-2026-70094"' in htmls["cursor"]
+    assert "pluto.security/blog/ai-ides-zero-click-rce/" in htmls["cursor"]
+
+    assert "v2.43.1" in texts["antigravity"]
+    assert "v2.43.0" in texts["antigravity"]
+    assert "Gemini Helium" in texts["antigravity"]
+    assert "Workspace Trust" in texts["antigravity"]
+    assert "CVE-2026-70094" in texts["antigravity"]
+    assert "v2.10.0" in texts["antigravity"]
+    assert "1.145.3" in texts["antigravity"]
+    assert "product.json" in texts["antigravity"]
+    assert 'id="cve-2026-70094"' in htmls["antigravity"]

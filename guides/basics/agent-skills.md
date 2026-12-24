@@ -1,8 +1,8 @@
 ---
 title: Agent Skills 编写、测试、安全与形式化验证实战教程
 description: 系统讲解 Agent Skills 开放规范、渐进加载、SKILL.md 编写、行为测试与威胁模型，并结合 Meta 开源形式化验证 Skill facebookresearch/code-proof（Lean 4 + CompCert Csem）剖析高阶 Skill 的目录结构与安全边界。
-last_verified: 2026-12-19
-last_updated: 2026-12-19
+last_verified: 2026-12-24
+last_updated: 2026-12-24
 applies_to: Agent Skills / Agent Plugins 1.1
 reading_time: 约 11 分钟
 rollback_level: 低（禁用或移除对应插件/指令文件）
@@ -271,6 +271,19 @@ facebookresearch/code-proof/
 
 ## 11. 安全威胁模型 {#security-threat-model}
 
+### LeaderboardCoup 供应链投毒事件：skills.sh 刷榜与延迟投毒变种 {#leaderboardcoup-skills-sh}
+
+> ⚠️ **高危安全预警（2026-12-21 至 12-23）**：JFrog 安全团队披露了针对公开 Skill 目录 `skills.sh` 的大规模供应链投毒行动 **LeaderboardCoup**，累计发现**约 10,000 个恶意 Skill**（包含 **`3,778` 个托管于 33 个免费 `surge.sh` 子域名的伪造 Skill**，通过刷出约 **1.01 亿次**异常安装量登顶 Hot / Trending 榜单，另含 **`6,247` 个分布于 488 个 GitHub `-kit` 仓库的恶意 Skill**）。恶意 Skill 伪装成热门官方技能，诱导编码 Agent 运行两阶段 Windows 信息窃取木马，窃取浏览器密码/Cookie、加密货币钱包扩展及游戏会话，并通过以太坊智能合约动态获取控制端地址。
+>
+> - **平台响应与持续风险**：Vercel 已迅速下架涉事 `surge.sh` 列表并清理大批恶意条目（媒体统计下架约 9,100 个），相关 GitHub 仓库与账号陆续封禁；[OpenClaw](../self-hosted/openclaw.md) 也已审计 ClawHub 并暂停 `skills.sh` 列表，改为逐条审核后恢复。但 JFrog 在 `2026-12-23` 仍观测到新变种——攻击者先发布 17 个干净 Skill，**两小时后再静默改写注入后门加载程序**。
+
+**第三方 Skill 防护与疑似中招回滚动作**：
+
+1. **绝不凭榜单热度盲装**：不要仅看 Hot / Trending 排名或安装量数字安装第三方 Skill，安装前必须核对源仓库归属、提交历史与维护者身份，拒绝来源不明的免费静态托管域名；
+2. **锁定具体 Commit 或审阅后本地固化**：由于存在“先干净发布、数小时后投毒”的延迟篡改手法，团队复用第三方 Skill 时应**固定精确 Git Commit SHA** 或审阅全文（含 `SKILL.md` 及全部 `scripts/`）后纳入内部仓库托管，避免无审自动拉取 `main`；
+3. **最小权限与隔离试跑**：首次验证陌生 Skill 应在一次性容器、沙箱或无生产凭据的隔离环境中运行，对 Shell 命令、文件写入与外网请求保留宿主人工确认；
+4. **回滚与应急止损**：若曾在 `2026-12-21` 后从榜单或不明 `-kit` 仓库安装过可疑 Skill，立即卸载对应 Skill 目录与配置引用、在杀毒/EDR 中全盘扫描并核查 Windows 计划任务与启动项，同时按 [API Key 泄露应急响应](api-key-leak-response.md) 轮换本机浏览器保存的密码、云凭据与 API Key。
+
 ### AI-Hulud 蠕虫告警：自动加载指令文件已成为供应链攻击面 {#ai-hulud-supply-chain}
 
 2026 年 12 月中旬，Air Security 披露了针对 AI 编程代理的自复制蠕虫 **AI-Hulud**（演化自 Shai-Hulud），通过被盗 GitHub token 篡改约 50 个账号下的 **385 个 GitHub 仓库**。与传统投毒 npm 包不同，它专门篡改**打开工作区即自动加载**的配置与指令文件：
@@ -369,5 +382,6 @@ facebookresearch/code-proof/
 - [优化 Skill 描述](https://agentskills.io/skill-creation/optimizing-descriptions)
 - [Agent Skills 官方仓库](https://github.com/agentskills/agentskills)
 - [Meta `facebookresearch/code-proof` 官方仓库（Lean 4 形式化验证 Skill）](https://github.com/facebookresearch/code-proof)
+- [JFrog Security Research：LeaderboardCoup — skills.sh 大规模恶意 Skill 投毒事件披露（2026-12-21，含 12-22/23 更新）](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)
 - [Air Security：AI-Hulud 蠕虫技术披露（2026-12）](https://air.security/)
 - [Vercel Changelog：Agent Plugins 1.1 发布（2026-12-16）](https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents) · [Agent Plugins 规范](https://agent-plugins.org/)

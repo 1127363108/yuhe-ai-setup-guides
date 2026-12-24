@@ -1,9 +1,9 @@
 ---
-title: Google Antigravity 安装、磁盘写入修复与 Agent 工作流边界
-description: 含 Antigravity App v2.40.1/v2.41.1 后台异常磁盘写入修复升级提醒、最新 v2.42.0 / CLI v1.5.30 速览、Remote Control/Live Voice//btw 新功能、Agent Plugins 1.1 与 MCP 配置边界。
-last_updated: 2026-12-19
-applies_to: App v2.42.0 / CLI v1.5.30（公开日志）
-reading_time: 约 7 分钟
+title: Google Antigravity 安装、安全升级与 Agent 工作流边界
+description: 含 Antigravity App v2.43.1（Gemini Helium 4 档思考、Remote Agents 全个人套餐、Workspace Trust）、历史 v2.40.1/v2.41.1 磁盘写入修复、Antigravity IDE 分支 CVE-2026-70094 零点击 RCE 防护与 MCP 配置边界。
+last_updated: 2026-12-24
+applies_to: App v2.43.1 / CLI v1.5.30 / IDE v2.10.0（公开日志）
+reading_time: 约 8 分钟
 rollback_level: 低（仅编辑 MCP 配置与工作区权限）
 ---
 
@@ -11,15 +11,17 @@ rollback_level: 低（仅编辑 MCP 配置与工作区权限）
 
 [← 返回教程目录](../教程总目录.md)
 
-**直接回答：** Google Antigravity 是面向多 Agent 开发流程的编程环境（App + CLI + Web）。**仍在旧版本的用户请优先升级至 App `v2.41.1` 及以上（当前最新公开版本 `v2.42.0`）**，官方已于 `v2.40.1` 与 `v2.41.1` 连续修复活跃会话与长后台命令下的**后台过量磁盘写入（Excessive Background Disk Writes）**问题。Antigravity 仍不提供通用任意 OpenAI 兼容主模型 Base URL 入口，自定义端点任务请搭配 [OpenCode](opencode.md)、[Cline](cline.md) 或 [Magpie](magpie.md) 使用。
+**直接回答：** Google Antigravity 是面向多 Agent 开发流程的编程环境（含独立版本线的 **Antigravity App**、**Antigravity CLI**、**Antigravity IDE** 及 Web/移动端）。**桌面 App 用户请升级至最新公开版 `v2.43.1`（`2026-12-24`）**，已内置全套餐 **Gemini Helium**（4 档思考）、全个人套餐 Remote Agents、`/theme` 自定义主题与 Workspace Trust，并延续了 `v2.40.1`/`v2.41.1` 的后台磁盘 I/O 修复；**使用 VS Code 分支 Antigravity IDE（独立版本线 `v2.8.0–v2.10.0`）的用户请重点查看下方 `CVE-2026-70094` 零点击 RCE 防护**。Antigravity 仍不提供通用任意 OpenAI 兼容主模型 Base URL 入口，自定义端点任务请搭配 [OpenCode](opencode.md)、[Cline](cline.md) 或 [Magpie](magpie.md) 使用。
 
-> ⚠️ **紧急升级提醒（保护 SSD 寿命）**：官方更新日志确认 **`v2.40.1`（2026-12-14）** 与 **`v2.41.1`（2026-12-15）** 均降低了活跃会话与长时后台命令期间的异常后台磁盘 I/O。尽管异常写入不等同于“必然损坏 SSD”，仍建议立即检查客户端版本并升至 **`v2.42.0`**（注：当前公开更新日志页列出的 CLI 最新版为 `v1.5.30`，以官网更新页实时显示为准）。
+> ⚠️ **版本线区分与升级提醒**：Antigravity 官方公开日志并行维护多条版本线——当前 **App 最新 `v2.43.1`**（修复登录用户语言菜单，延续 `v2.40.1`/`v2.41.1` 降低后台异常磁盘写入的修复）、**CLI 最新 `v1.5.30`**、**VS Code 分支 Antigravity IDE 最新 `v2.10.0`**。请按自己实际使用的客户端分别升级，并在 IDE 分支确认合入 `CVE-2026-70094` 修复前避免直接打开陌生仓库目录。
 
 ### 2026 年 12 月近期重点更新速览 {#recent-updates-2026-12}
 
 | 更新项 | 所在版本 / 范围 | 要点 |
 | :--- | :--- | :--- |
-| **降低后台异常磁盘写入** | App `v2.40.1` / `v2.41.1` | 修复活跃会话与长后台命令中的过度磁盘 I/O |
+| **App 最新修复与增强** | App `v2.43.0` / `v2.43.1`（12-22 / 12-24） | 新增增强文件查看器、`/theme` 自定义主题插件、桌面端与 Remote Agents 插件同步、**全个人 Google 账号开放 Remote Agents**、开始推送 **Workspace Trust** 与多语言支持（`v2.43.1` 修复语言菜单显示） |
+| **Gemini Helium 全套餐上线** | 全平台模型更新（2026-12-18） | 覆盖全部个人与 Gemini for business 套餐，提供 **4 档思考级别**（`Low`、`Medium`、`High` 默认、`Extra`），强化并行子代理与 Orchestrator 执行表现 |
+| **降低后台异常磁盘写入** | App `v2.40.1` / `v2.41.1` | 修复活跃会话与长后台命令中的过度磁盘 I/O，保护本机 SSD |
 | **分区设置、浏览器 Add to Chat、防意外退登** | App `v2.41.2` / `v2.41.3` / `v2.42.0` | 设置页按 Preferences / Agent / System 分区，恢复桌面端内联 HTML 与产物预览 |
 | **五项远程体验更新** | App / Web / CLI 陆续推送 | 侧栏 Remote Control 对话、语音听写、Web 端 Live Voice（双向实时语音）、Web 增强文件查看器、多轮 `/btw` 侧边提问 |
 | **个人 Gemini API Key 与 Agent Plugins 1.1.0** | App `v2.39.0`（2026-12-08） | 支持本地会话分叉、个人 Gemini API Key、合并后 `Request Review` 权限预设与 [Agent Plugins 1.1](../basics/agent-skills.md#agent-plugins-1-1) 可移植 Hooks |
@@ -152,6 +154,16 @@ Agent 可以执行终端命令和浏览器操作，因此应把它当作拥有�
 
 项目中需要使用 Gemini API Key 时，应保存在 `.env` 等未提交文件中，并设置 API 限制和轮换方案。这个 Key服务于你开发的应用，不代表 Antigravity 主模型已经切换为该 API。
 
+### Antigravity IDE 分支 `CVE-2026-70094` 零点击 RCE 防护 {#cve-2026-70094}
+
+> ⚠️ **VS Code 分支 IDE 安全预警（2026-12-21 披露）**：Pluto Security 披露的多款 VS Code 分支 AI IDE 零点击 RCE 漏洞 **`CVE-2026-70094`**（上游微软已在 **VS Code `1.145.3`** 修复），在 `2026-11-30` 测试中确认波及 **Antigravity IDE `2.8.0`**（注意：这是独立于 App `v2.43.1` 的 VS Code 分支 IDE 版本线，当前公开最新为 **`v2.10.0`**）。Google 已于 `2026-11-21` 确认该漏洞并推进修复，但在官方日志明确标出已同步上游修复前，IDE 用户切勿掉以轻心。
+
+**实操防护与应急步骤**：
+
+1. **核查底层 VS Code 版本并第一时间升级 IDE**：查看 Antigravity IDE 安装目录中的 `product.json` 确认其基于的 VS Code 版本是否已达 **`>= 1.145.3`**，官方发布含修复的 IDE 版本后立即升级（注意：升级独立的 Antigravity App `v2.43.1` 不会修复 IDE 分支的 `CVE-2026-70094`）；
+2. **隔离打开陌生代码库**：在确认 IDE 已合入上游修复前，**不要用 Antigravity IDE 直接打开来源不明的仓库文件夹**，先用浏览器、只读文本工具或一次性容器/虚拟机排查可疑配置文件；
+3. **疑似触发后的回滚与止损**：若曾在受影响 IDE 版本中直接打开过陌生项目，立即退出 IDE、核查本机异常后台进程与启动项，并轮换该机器上可被读取的云凭据、SSH 密钥与 API Key。
+
 ## 8. 常见问题
 
 | 现象 | 排查方法 |
@@ -172,3 +184,4 @@ Agent 可以执行终端命令和浏览器操作，因此应把它当作拥有�
 - [Antigravity IDE Overview](https://www.antigravity.google/docs/ide-overview)
 - [Google Developers Blog：Introducing Google Antigravity](https://developers.googleblog.com/en/build-with-google-antigravity-our-new-agentic-development-platform/)
 - [Google Codelab：在 Antigravity 配置 MCP](https://codelabs.developers.google.com/developer-knowledge-mcp-antigravity)
+- [Pluto Security：CVE-2026-70094 多款 VS Code 分支 AI IDE 零点击 RCE 披露（2026-12-21）](https://pluto.security/blog/ai-ides-zero-click-rce/)

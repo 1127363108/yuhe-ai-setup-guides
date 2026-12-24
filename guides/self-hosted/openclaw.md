@@ -1,9 +1,9 @@
 ---
-title: OpenClaw 自托管助手与自定义模型 Provider 配置教程（v2026.12.16）
-description: 覆盖 OpenClaw 安装、自定义模型 Provider、Gateway 安全与排错，并补充 v2026.12.16 稳定版更新（Gemini Helium/NemoChonk/Mistral 5、防重复执行、内置 Codex 0.179.0 与重置安全校验）。
-last_updated: 2026-12-19
-applies_to: OpenClaw v2026.12.16（稳定版）
-reading_time: 9 分钟
+title: OpenClaw 自托管助手与自定义模型 Provider 配置教程（v2026.12.19）
+description: 覆盖 OpenClaw 安装、自定义模型 Provider、Gateway 安全与排错，并同步 v2026.12.18/v2026.12.19 稳定版更新（Opus/Sonnet 5.6、重构 /btw 与 /side、setup --baseline 保护、暂停 skills.sh 安全审核与 QClaw 停运注记）。
+last_updated: 2026-12-24
+applies_to: OpenClaw v2026.12.19（稳定版）
+reading_time: 10 分钟
 rollback_level: 升级前备份配置、工作区与数据库目录
 ---
 
@@ -13,7 +13,7 @@ rollback_level: 升级前备份配置、工作区与数据库目录
 
 > ⚠️ **警告**：OpenClaw 可以连接聊天渠道、执行命令、操作浏览器和调用外部工具。不要直接在生产账号、重要服务器或包含敏感文件的主目录中试跑。
 
-**直接回答：OpenClaw 通过本机 Gateway 统一纳管模型 Provider、Web Control UI 与聊天渠道；日常跟进建议优先停留在稳定版 `v2026.12.16`（`2026-12-19`），该版本补齐了定时任务防副作用重跑、Gateway 重启去重和内置 Codex `0.179.0`，并支持接入 Hugging Face Llama App 本地模型。**
+**直接回答：OpenClaw 通过本机 Gateway 统一纳管模型 Provider、Web Control UI 与聊天渠道；日常跟进建议优先升级至最新稳定版 `v2026.12.19`（`2026-12-23`），该系列新增 Claude Opus/Sonnet 5.6 支持、重构 `/btw` 与 `/side` 侧边提问并加固安装基线保护，同时已因 `LeaderboardCoup` 投毒事件暂停 `skills.sh` 外部列表。**
 
 ## 1. OpenClaw 能做什么
 
@@ -283,7 +283,7 @@ openclaw security audit
 - 容器或沙箱隔离高风险命令；
 - 密钥使用环境变量或 SecretRef；
 - 对写入、发送、删除和付款操作保留确认；
-- 定期检查渠道会话和已安装插件。
+- 定期检查渠道会话和已安装插件，**严禁从未经核验的外部榜单（如已暂停的 `skills.sh` 列表）盲装第三方 Skill**（详见 [Agent Skills LeaderboardCoup 安全预警](../basics/agent-skills.md#leaderboardcoup-skills-sh)）。
 
 ## 11. 配置修改与恢复
 
@@ -317,21 +317,23 @@ openclaw doctor
 | CLI 改了模型但旧会话没变化 | 会话可能固定了模型；在会话中恢复默认模型或新建会话 |
 | 渠道连接正常但不回复 | 检查白名单、触发规则、管理员和消息平台权限 |
 
-## 12.1 `v2026.12.16` 稳定版与 2026-12 生态更新 {#release-2026-12-16}
+## 12.1 `v2026.12.19` 稳定版与 2026-12 生态更新 {#release-2026-12-19}
 
-对照 `openclaw/openclaw` `v2026.12.16`（`2026-12-19` 稳定版）与官方公告，近期关键变化：
+对照 `openclaw/openclaw` 最新稳定版 **`v2026.12.19`**（`2026-12-23`，273 PRs）与 **`v2026.12.18`**（`2026-12-22`，2,221 PRs），近期核心变化如下：
 
-- **新模型与本地模型生态**：支持 Gemini Helium、NemoChonk Nano/Flash 及 Mistral 5 Flash/Nano；Mac 端已支持通过 Hugging Face Llama App 挑选下载开源模型并在 OpenClaw 中通过 GUI 或 CLI 直接调用（`2026-12-17` 公告）。
-- **可靠性与防重复副作用**：定时任务在失败或中断且报告“可能已产生变更”时不再自动重试；Gateway 重启后能识别已完成任务，避免二次回复或重复要求重跑；Web 聊天排队消息不再卡死或双发。
-- **内置组件与安全修复**：内置 Codex 升级至 `0.179.0`；清理凭据前的 Reset 流程会先检查目标目录内是否留有工作区和数据库；另新增缓存预热能力（可通过 `openclaw update` 升级体验）。
-- **语音转写**：支持使用 Gemini 在 Voice Call / Talk 中转写语音消息及实时字幕。
+- **Claude Opus 5.6 & Sonnet 5.6 支持（`v2026.12.18`）**：内置 Opus / Sonnet 快捷模型切换至 5.6，同时保留用户此前手动固定过的具体模型版本与自定义快捷方式（需底层 Provider 支持对应模型）。
+- **重构 `/btw` 与 `/side` 侧边提问（`v2026.12.18`）**：可在不中断主任务的前提下发起一次性侧边提问，在权限允许范围内读取文件或查资料，且问答结果不会污染主对话上下文历史。
+- **自动化优化与无损迁移（`v2026.12.18` / `v2026.12.19`）**：周期性自动化任务可自动给出精简提醒建议（仅经用户同意后变更）；支持无损切换至 Knowledge 并保留既有记忆；`v2026.12.19` 修复漏回复并加固 `openclaw setup --baseline --workspace "<path>"`——当新建或迁移目标目录不可用时保留原工作区不被坏路径覆盖。
+- **第三方 Skill 供应链安全处置（`LeaderboardCoup`）**：针对 2026-12-21 曝光的 `skills.sh` 大规模恶意 Skill 投毒事件，OpenClaw 团队审查 ClawHub 日志确认未分发恶意条目，并已**暂停 `skills.sh` 目录列表、封禁已知攻击来源，恢复前逐条审核**。若你此前手动导入过陌生外部 Skill，请立即执行 `openclaw security audit` 检查已安装列表、移除可疑 Skill 并轮换本机暴露的凭据。
+- **国内衍生生态注记**：由腾讯电脑管家团队基于 OpenClaw 打造的微信远程办公 AI 助手 **QClaw** 已于 **`2026-12-24 00:00`** 正式停止运营（仅保留数据备份与迁移功能），需要长期自托管维护的用户建议直接使用上游 OpenClaw 稳定版。
 
-> 📝 **说明**：`v2026.12.18-beta.2` 等预发布标签仍在快速迭代，生产或日常主机建议优先跟随稳定版标签。
+> 📝 **历史基线参考（`v2026.12.16`）**：此前 `v2026.12.16` 已引入 Gemini Helium / NemoChonk / Mistral 5 支持、定时任务防副作用重跑、Gateway 重启去重、内置 Codex `0.179.0`、Reset 前工作区安全检查及 Mac 端 Hugging Face Llama App 本地模型对接；`v2026.12.21-beta.2` 等预发布标签仍在快速迭代，生产与日常主机建议继续优先跟随稳定版（当前为 `v2026.12.19`）。
 
 ## 13. 官方来源 {#references}
 
 - [OpenClaw Getting Started](https://docs.openclaw.ai/start/getting-started)
-- [OpenClaw Releases（含 `v2026.12.16`）](https://github.com/openclaw/openclaw/releases)
+- [OpenClaw v2026.12.19 Release Notes](https://docs.openclaw.ai/releases/2026.12.19) · [v2026.12.18 Release Notes](https://docs.openclaw.ai/releases/2026.12.18)
+- [OpenClaw Releases（GitHub）](https://github.com/openclaw/openclaw/releases)
 - [OpenClaw Model Providers](https://docs.openclaw.ai/concepts/model-providers)
 - [OpenClaw Models](https://docs.openclaw.ai/concepts/models)
 - [OpenClaw Config CLI](https://docs.openclaw.ai/cli/config)
