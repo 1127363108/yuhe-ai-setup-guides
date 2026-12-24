@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "retentionDays": 30,
+  "defaultLookbackHours": 24,
+  "aihot": {
+    "enabled": true,
+    "optional": false,
+    "mode": "all",
+    "window": "7d",
+    "pageSize": 50,
+    "maxPages": 20,
+    "minScore": 0
+  },
+  "github_releases": [
+    { "repo": "anthropics/claude-code", "guide": "coding-tools/claude-code.md", "label": "Claude Code" },
+    { "repo": "openai/codex", "guide": "coding-tools/codex-cli.md", "label": "Codex CLI" },
+    { "repo": "anomalyco/opencode", "guide": "coding-tools/opencode.md", "label": "OpenCode" },
+    { "repo": "RooCodeInc/Roo-Code", "guide": "coding-tools/roo-code.md", "label": "Roo Code" },
+    { "repo": "Aider-AI/aider", "guide": "coding-tools/aider.md", "label": "Aider" },
+    { "repo": "google-gemini/gemini-cli", "guide": "coding-tools/gemini-cli.md", "label": "Gemini CLI" },
+    { "repo": "QwenLM/qwen-code", "guide": "coding-tools/qwen-code.md", "label": "Qwen Code" },
+    { "repo": "xai-org/grok-build", "guide": "coding-tools/grok-build.md", "label": "Grok Build CLI" },
+    { "repo": "earendil-works/pi", "guide": "coding-tools/pi.md", "label": "Pi Coding Agent" },
+    { "repo": "farion1231/cc-switch", "guide": "coding-tools/cc-switch.md", "label": "CC Switch" },
+    { "repo": "yetone/magpie-releases", "guide": "coding-tools/magpie.md", "label": "Magpie" },
+    { "repo": "perplexityai/perplexity-cli", "guide": "coding-tools/perplexity-cli.md", "label": "Perplexity CLI" },
+    { "repo": "SakanaAI/SakanaCode", "guide": "coding-tools/sakana-code.md", "label": "Sakana Code" },
+    { "repo": "All-Hands-AI/OpenHands", "guide": "coding-tools/openhands.md", "label": "OpenHands" },
+    { "repo": "aaif-goose/goose", "guide": "coding-tools/goose.md", "label": "Goose" },
+    { "repo": "zed-industries/zed", "guide": "coding-tools/zed.md", "label": "Zed" },
+    { "repo": "Kilo-Org/kilocode", "guide": "coding-tools/kilo-code.md", "label": "Kilo Code" },
+    { "repo": "openclaw/openclaw", "guide": "self-hosted/openclaw.md", "label": "OpenClaw" },
+    { "repo": "NousResearch/hermes-agent", "guide": "self-hosted/hermes-agent.md", "label": "Hermes Agent" },
+    { "repo": "langgenius/dify", "guide": "self-hosted/dify.md", "label": "Dify" },
+    { "repo": "BerriAI/litellm", "guide": "self-hosted/litellm-proxy.md", "label": "LiteLLM Proxy" },
+    { "repo": "open-webui/open-webui", "guide": "self-hosted/open-webui.md", "label": "Open WebUI" },
+    { "repo": "danny-avila/LibreChat", "guide": "self-hosted/librechat.md", "label": "LibreChat" },
+    { "repo": "ArtificialAnalysis/Tokedex", "guide": "self-hosted/tokedex.md", "label": "Tokedex" },
+    { "repo": "CopilotKit/OpenBot", "guide": "self-hosted/openbot.md", "label": "OpenBot" },
+    { "repo": "alibaba/open-guardrail", "guide": "self-hosted/openguardrail.md", "label": "OpenGuardrail" },
+    { "repo": "NVIDIA/NOCA", "guide": "self-hosted/noca.md", "label": "NVIDIA NOCA" },
+    { "repo": "infiniflow/ragflow", "guide": "self-hosted/ragflow.md", "label": "RAGFlow" },
+    { "repo": "ggml-org/llama.cpp", "guide": "local-models/llama-cpp-server.md", "label": "llama.cpp" },
+    { "repo": "vllm-project/vllm", "guide": "local-models/vllm.md", "label": "vLLM" },
+    { "repo": "sgl-project/sglang", "guide": "local-models/sglang.md", "label": "SGLang" },
+    { "repo": "FlashML-org/FreeToken", "guide": "local-models/freetoken.md", "label": "FreeToken" },
+    { "repo": "magnitudedev/magnitude", "guide": "local-models/magnitude.md", "label": "Magnitude" },
+    { "repo": "n8n-io/n8n", "guide": "automation-platforms/n8n.md", "label": "n8n" },
+    { "repo": "CherryHQ/cherry-studio", "guide": "chat-clients/cherry-studio.md", "label": "Cherry Studio" },
+    { "repo": "lobehub/lobehub", "guide": "chat-clients/lobechat.md", "label": "LobeChat" },
+    { "repo": "modelcontextprotocol/modelcontextprotocol", "guide": "basics/mcp-basics-security.md", "label": "MCP Spec" },
+    { "repo": "modelcontextprotocol/inspector", "guide": "api-testing/mcp-inspector.md", "label": "MCP Inspector" },
+    { "repo": "modelcontextprotocol/typescript-sdk", "guide": "basics/mcp-basics-security.md", "label": "MCP TypeScript SDK" },
+    { "repo": "modelcontextprotocol/ext-apps", "guide": "developer-integration/mcp-apps.md", "label": "MCP Apps" },
+    { "repo": "anthropics/anthropic-sdk-python", "guide": "basics/anthropic-messages-compatibility.md", "label": "Anthropic Python SDK" },
+    { "repo": "anthropics/claude-agent-sdk-python", "guide": "developer-integration/claude-agent-sdk.md", "label": "Claude Agent SDK" },
+    { "repo": "openai/openai-python", "guide": "developer-integration/openai-sdk.md", "label": "OpenAI Python SDK" },
+    { "repo": "openai/openai-agents-python", "guide": "developer-integration/openai-agents-sdk.md", "label": "OpenAI Agents SDK" },
+    { "repo": "googleapis/python-genai", "guide": "developer-integration/google-adk.md", "label": "Google GenAI SDK" },
+    { "repo": "vercel/ai", "guide": "developer-integration/vercel-ai-sdk.md", "label": "Vercel AI SDK" },
+    { "repo": "pydantic/pydantic-ai", "guide": "developer-integration/pydantic-ai.md", "label": "Pydantic AI" },
+    { "repo": "mastra-ai/mastra", "guide": "developer-integration/mastra.md", "label": "Mastra" },
+    { "repo": "run-llama/llama_index", "guide": "developer-integration/llamaindex.md", "label": "LlamaIndex" },
+    { "repo": "PrefectHQ/fastmcp", "guide": "developer-integration/fastmcp.md", "label": "FastMCP" },
+    { "repo": "browser-use/browser-use", "guide": "developer-integration/browser-use.md", "label": "Browser Use" },
+    { "repo": "promptfoo/promptfoo", "guide": "api-testing/promptfoo.md", "label": "Promptfoo" }
+  ],
+  "official_feeds": [
+    {
+      "id": "openai-news",
+      "name": "OpenAI 官方博客",
+      "url": "https://openai.com/news/rss.xml",
+      "filterAiOnly": false
+    },
+    {
+      "id": "google-ai-blog",
+      "name": "Google AI 官方博客",
+      "url": "https://blog.google/technology/ai/rss/",
+      "filterAiOnly": false
+    },
+    {
+      "id": "google-dev-blog",
+      "name": "Google Developers Blog",
+      "url": "https://developers.googleblog.com/feeds/posts/default",
+      "filterAiOnly": true
+    },
+    {
+      "id": "huggingface-blog",
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "filterAiOnly": false
+    },
+    {
+      "id": "simonwillison",
+      "name": "Simon Willison (AI/CLI 动态)",
+      "url": "https://simonwillison.net/atom/everything/",
+      "filterAiOnly": true
+    },
+    {
+      "id": "vercel-changelog",
+      "name": "Vercel 官方动态",
+      "url": "https://vercel.com/atom",
+      "filterAiOnly": true
+    },
+    {
+      "id": "github-changelog",
+      "name": "GitHub Changelog",
+      "url": "https://github.blog/changelog/feed/",
+      "filterAiOnly": true
+    },
+    {
+      "id": "cloudflare-blog",
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/rss/",
+      "filterAiOnly": true
+    }
+  ],
+  "security_watch": {
+    "enabled": true,
+    "optional": false,
+    "ghsaApiUrl": "https://api.github.com/advisories",
+    "perPage": 60,
+    "maxPages": 2,
+    "minSeverities": ["critical", "high", "medium"],
+    "ecosystemKeywords": [
+      "claude", "codex", "cursor", "antigravity", "opencode", "cline", "aider",
+      "openclaw", "hermes", "mcp", "modelcontextprotocol", "fastmcp", "dify",
+      "n8n", "flowise", "langflow", "litellm", "langchain", "llamaindex",
+      "vllm", "sglang", "llama.cpp", "ollama", "open-webui", "librechat",
+      "lobechat", "cherry-studio", "ragflow", "browser-use", "promptfoo",
+      "pydantic-ai", "mastra", "vercel", "openai", "anthropic", "agent-skills",
+      "openhands", "goose", "zed", "sandbox", "llm"
+    ]
+  },
+  "community_discovery": {
+    "hacker_news": {
+      "enabled": true,
+      "optional": false,
+      "apiUrl": "https://hn.algolia.com/api/v1/search_by_date",
+      "minPoints": 40,
+      "hitsPerPage": 60
+    },
+    "github_trending": {
+      "enabled": true,
+      "optional": false,
+      "apiUrl": "https://api.github.com/search/repositories",
+      "lookbackDays": 30,
+      "minStars": 80,
+      "perPage": 15,
+      "queries": [
+        "mcp in:name,description,topics",
+        "coding-agent in:name,description,topics",
+        "llm-gateway in:name,description,topics"
+      ]
+    },
+    "reddit_rss": {
+      "enabled": true,
+      "optional": true,
+      "feeds": [
+        { "id": "reddit-localllama", "name": "Reddit r/LocalLLaMA", "url": "https://www.reddit.com/r/LocalLLaMA/.rss" },
+        { "id": "reddit-claudeai", "name": "Reddit r/ClaudeAI", "url": "https://www.reddit.com/r/ClaudeAI/.rss" }
+      ]
+    }
+  },
+  "deepseek": {
+    "enabled": true,
+    "gatewayHost": "127.0.0.1",
+    "gatewayPort": 3425,
+    "runnerScript": "I:\\Agent\\scripts\\magpie-runner.mjs",
+    "model": "group/auto-deepseek-v4-1-flash-qudao",
+    "effort": "max",
+    "timeoutSec": 90,
+    "maxRetries": 1,
+    "maxPayloadBytes": 28000
+  }
+}
