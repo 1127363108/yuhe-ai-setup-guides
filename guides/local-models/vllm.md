@@ -1,14 +1,22 @@
-# vLLM 部署 OpenAI 兼容推理服务完整教程
+---
+title: vLLM 部署 OpenAI 兼容推理服务完整教程（含 2026-12 Day-0 模型与量化更新）
+description: 覆盖 vLLM 高吞吐推理服务部署、OpenAI 兼容 Chat/Responses/Embedding 接口、工具调用与并发调优，并同步 2026-12 GLM-5.4（MXFP8）与 Muse Glimmer 1.5（1M 上下文）Day-0 支持。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: vLLM（Linux GPU / 加速器在线推理）
+reading_time: 约 11 分钟
+rollback_level: 低（回退容器镜像或启动参数）
+---
 
-> 最后核验：2026-07-24
->
-> 适用范围：Linux、受支持的 GPU/加速器；vLLM 在线推理服务
->
-> 预计用时：30～90 分钟（模型下载时间另计）
+# vLLM 部署 OpenAI 兼容推理服务完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. vLLM 适合什么场景
+> 📝 **说明**：vLLM 用于自建本地/私有集群推理服务端；若需在开发或业务侧与云端旗舰模型混用，可在客户端将私有 vLLM 端点与 [雨禾 AI 控制台](https://www.yuhe.win/keys) 的云端中转分组（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）并存配置。
+
+**直接回答：vLLM 是面向高吞吐生产集群的开源推理引擎，原生暴露 OpenAI 兼容的 `/v1/chat/completions`、`/v1/responses` 与 `/v1/embeddings` 端点；上线前务必按模型家族匹配工具/推理 parser、配置独立鉴权 Key 并实测并发下的 KV Cache 与延迟水位。**
+
+## 1. vLLM 适合什么场景 {#overview}
 
 vLLM 是面向高吞吐大模型推理的开源引擎，可把 Hugging Face 模型或本地模型目录启动为 HTTP 服务。它提供 OpenAI-compatible 的 Chat Completions、Completions、Responses、Embeddings 等接口，但具体能力取决于模型类型、任务和启动参数。
 
@@ -271,9 +279,16 @@ vllm serve YOUR_MODEL \
 | Embedding 接口失败 | 确认部署的是 Embedding 模型，并使用正确 runner/task |
 | 并发后延迟暴涨 | 记录队列、KV Cache、批处理和 GPU 利用率，逐步调 `max-num-seqs` |
 
-## 13. 官方来源
+## 12.1 2026-12 Day-0 大模型与量化支持速览 {#updates-2026-12}
+
+- **GLM-5.4 Day-0（2026-12-23）**：支持 Z.ai 的 754B 总参（约 32B 激活、1M 上下文、循环中间层架构）多模态 MoE 模型，支持 **MXFP8** 量化权重部署，覆盖 NVIDIA Blackwell（GB300/B300）、AMD Instinct MI350、华为昇腾与阿里平头哥真武 PPU。
+- **Meta Muse Glimmer 1.5 Day-0（2026-12-21）**：支持 Apache-2.0 的 29.6B（1M 上下文、图像/视频输入）单卡 Agent 编码模型，提供 BF16 与两款 4-bit 权重及 **DFlash2** 推测解码草稿模型，支持 `low` 至 `xhigh` 思考强度调节。
+
+## 13. 官方来源 {#official-sources}
 
 - [vLLM Installation](https://docs.vllm.ai/en/latest/getting_started/installation/)
+- [vLLM Blog：GLM-5.4 Day-0 Support（2026-12-23）](https://vllm.ai/blog/2026-12-23-glm54-day0)
+- [vLLM Blog：Muse Glimmer 1.5 on vLLM（2026-12-21）](https://vllm.ai/blog/2026-12-21-muse-glimmer-1-5)
 - [vLLM OpenAI-Compatible Server](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/)
 - [vLLM Tool Calling](https://docs.vllm.ai/en/latest/features/tool_calling/)
 - [vLLM Security](https://docs.vllm.ai/en/latest/usage/security/)

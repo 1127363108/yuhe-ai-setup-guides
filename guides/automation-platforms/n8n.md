@@ -1,16 +1,22 @@
-# n8n 接入 OpenAI 兼容 API：自动化、RAG 与 Webhook 完整教程
+---
+title: n8n 接入 OpenAI 兼容 API：自动化、RAG、Webhook 与 Agents Guardrails 完整教程
+description: 覆盖 n8n Cloud 与自托管版配置 OpenAI Base URL、Embedding、RAG、Webhook 排错，以及 2026-12 上线的 Agents Guardrails（关键词、PII、密钥识别、越狱防护与自定义工作流规则）。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: n8n Cloud / 自托管稳定版（含 Agents Guardrails）
+reading_time: 约 11 分钟
+rollback_level: 低（导出工作流 JSON 备份并调整凭据）
+---
 
-> 最后核验：2026-07-14
->
-> 适用范围：n8n Cloud 与当前自托管稳定版；界面名称可能随小版本调整
->
-> 推荐路径：先验证聊天，再单独验证 Embedding，最后组合 RAG 与 Webhook
+# n8n 接入 OpenAI 兼容 API：自动化、RAG 与 Webhook 完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
 > 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
-## 1. 适用场景与边界
+**直接回答：在 n8n 中对接中转站只需在 OpenAI 凭据中覆盖 `Base URL`（带 `/v1`）并填入 API Key，建议按“先验对话 → 再验 Embedding → 最后接 RAG 与 Webhook”的顺序推进；生产部署 Agent 工作流时，务必启用官方内置的 Agents Guardrails 对敏感词、PII、密钥与越狱提示做确定性拦截，不要仅靠 Prompt 约束模型。**
+
+## 1. 适用场景与边界 {#overview}
 
 n8n 是通用工作流自动化平台。它的 AI 节点可以与 Webhook、定时任务、数据库、邮件和 SaaS 节点组合，适合自动摘要、内容分类、知识库问答和人工审批。
 
@@ -267,7 +273,7 @@ Webhook → 校验请求 → AI/RAG 链 → Respond to Webhook
 
 ## 13. 备份、升级、回滚与卸载
 
-### 备份
+### 备份 {#backup}
 
 至少备份：
 
@@ -286,7 +292,7 @@ docker exec <n8n容器名> n8n export:credentials --backup --output=/home/node/.
 
 备份必须在另一位置保留并定期演练恢复。加密凭据依赖原加密密钥。
 
-### 升级与回滚
+### 升级与回滚 {#upgrade-and-rollback}
 
 1. 记录当前镜像标签，阅读目标版本发布说明；
 2. 停止写入并完成数据库与卷快照；
@@ -297,7 +303,7 @@ docker exec <n8n容器名> n8n export:credentials --backup --output=/home/node/.
 
 不要只回退镜像而保留已执行新版本迁移的数据库。
 
-### 卸载
+### 卸载 {#uninstall}
 
 ```bash
 docker stop n8n
@@ -306,9 +312,18 @@ docker rm n8n
 
 确认备份可恢复后，才按实际卷名删除持久卷。删除 `n8n_data` 会永久删除本地数据。
 
-## 14. 官方资料
+## 13.1 n8n Agents Guardrails 安全护栏（2026-12） {#agents-guardrails}
+
+针对“Prompt 里写了禁止规则但模型偶尔仍违规”的生产隐患，n8n 于 `2026-12-18` 在 Agents 中引入确定性 **Guardrails**（不依赖模型记忆，在输入/输出边界强制核验）：
+
+- **内置开箱规则**：禁用关键词、个人敏感信息（PII）、API Token / 密钥识别、非白名单 URL、越狱攻击（Jailbreak）、NSFW 内容及偏离限定主题检测；
+- **自定义工作流规则**：可将任意 n8n 工作流作为自定义校验节点，超时或失败时自动中止本次调用（fail-closed）；
+- **分级处置动作**：每条规则可独立配置为**直接阻断**、**脱敏替换后继续**或路由至审核告警分支。
+
+## 14. 官方资料 {#references}
 
 - [n8n OpenAI 凭据文档](https://docs.n8n.io/integrations/builtin/credentials/openai/)
+- [n8n Blog：New in n8n Agents: Guardrails（2026-12-18）](https://blog.n8n.io/new-in-n8n-agents-guardrails/)
 - [n8n 官方 OpenAI 凭据源码（包含 Base URL）](https://github.com/n8n-io/n8n/blob/master/packages/nodes-base/credentials/OpenAiApi.credentials.ts)
 - [n8n Docker 安装](https://docs.n8n.io/hosting/installation/docker/)
 - [反向代理下配置 Webhook URL](https://docs.n8n.io/hosting/configuration/configuration-examples/webhook-url/)

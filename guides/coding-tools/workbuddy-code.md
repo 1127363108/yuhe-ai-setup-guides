@@ -1,8 +1,8 @@
 ---
 title: 腾讯 WorkBuddy AI / CodeBuddy 5.0 配置教程：接入雨禾自定义 OpenAI API
 description: 基于 WorkBuddy AI 5.12.5 与 CodeBuddy 5.0 官方文档的中文实战指南：GUI 与 models.json（~/.workbuddy-ai 与 ~/.codebuddy 双路径区分）、完整 /v1/chat/completions 填法、安全中心网络与 HTTP 拦截白名单、agent-harness 3002 排错与 Ollama 本地模型。
-last_updated: 2026-12-19
-applies_to: CodeBuddy 5.0 / WorkBuddy AI 5.12.5
+last_updated: 2026-12-24
+applies_to: CodeBuddy 5.0 / WorkBuddy AI 5.12.5+
 reading_time: 约 9 分钟
 rollback_level: 低（删除对应自定义条目即可还原）
 ---
@@ -173,6 +173,8 @@ http://localhost:11434/v1/chat/completions
 | 改了 `models.json` 下拉列表没变化 | `availableModels` 过滤掉了新 ID，或改错了 `~/.workbuddy-ai` / `~/.codebuddy` | 检查 JSON 语法与 `availableModels`，核对客户端设置页显示的真实配置路径 |
 
 **回滚方式**：在 `头像 > 系统设置 > 模型` 删除对应自定义条目，或直接从 `~/.workbuddy-ai/models.json` / `~/.codebuddy/models.json` 移除该对象并同步撤销测试 Key 即可，不影响内置模型与历史对话。
+
+> 📝 **2026-12 内置模型池注记**：官方内置模型池近期已新增 **混元 Hy4.1 flash** 与 **Kimi K3.2 Flash**；若你同时使用自定义雨禾中转模型，仍按本文 `models.json` / 自定义 OpenAI 端点配置即可互不冲突。
 
 ---
 

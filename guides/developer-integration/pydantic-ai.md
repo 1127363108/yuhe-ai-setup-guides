@@ -1,14 +1,22 @@
-# PydanticAI 自定义 OpenAI 兼容 API 完整教程
+---
+title: PydanticAI 自定义 OpenAI 兼容 API 完整教程（含 Pax 1.0、Harness 1.0 与 Gateway 限额）
+description: 覆盖 PydanticAI 的 OpenAI Responses / Chat Completions 兼容端点配置、结构化输出校验，以及 2026-12 发布的 Pax 1.0、Pydantic AI Harness 1.0 与 Gateway 团队独立 Key 美元预算控制。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: PydanticAI / pydantic-ai-pax 1.0 / pydantic-ai-harness 1.0
+reading_time: 约 8 分钟
+rollback_level: 低（仅调整客户端 Model/Provider 与依赖版本）
+---
 
-> 最后核验：2026-07-15
->
-> 适用范围：PydanticAI；OpenAI Responses、Chat Completions 与结构化 Agent 输出
+# PydanticAI 自定义 OpenAI 兼容 API 完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
 > 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
-## 1. 为什么要明确模型类
+**直接回答：在 PydanticAI 中接入兼容 API 的核心是按上游实际协议选对模型类（`OpenAIChatModel` 对接 `/v1/chat/completions`，`OpenAIResponsesModel` 对接 `/v1/responses`）并保留 Pydantic 类型校验；2026-12 官方已正式发布 `Pax 1.0`（`pydantic-ai-pax`）、`Pydantic AI Harness 1.0`（`pydantic-ai-harness`）以及支持按团队独立发放美元预算 Key 的 Pydantic AI Gateway。**
+
+## 1. 为什么要明确模型类 {#model-classes}
 
 当前 PydanticAI 的 OpenAI Provider 有两条主要路径：
 
@@ -150,9 +158,16 @@ provider = OpenAIProvider(openai_client=client)
 | 429 | 降低并发，设置有上限的退避重试 |
 | 日志泄露输入 | 关闭敏感内容记录，生产环境只保留必要的脱敏元数据 |
 
-## 9. 官方来源
+## 8.1 2026-12 生态升级：Pax 1.0、Harness 1.0 与 Gateway 团队独立 Key {#updates-2026-12}
+
+- **Pax 1.0 与 Pydantic AI Harness 1.0（2026-12-18）**：官方正式发布面向多 Agent 编排的终端代理 **`pydantic-ai-pax` 1.0**（可直接免安装试用：`uvx pydantic-ai-pax`）以及含 100+ 可组合构建块的 **`pydantic-ai-harness` 1.0**（`uv add pydantic-ai-harness`），并锁定 1.0 版本兼容策略。
+- **Pydantic AI Gateway 团队独立 Key 与美元上限（2026-12-22）**：可将底层模型提供商 Key 集中保留在 Pydantic Logfire 项目的 Gateway 内，为不同团队签发独立 Gateway API Key 并按日/周/月/总额设置美元上限；某个团队耗尽预算后 Gateway 直接返回 **`403`**（在途请求放行），不会影响其他团队，也无需共享上游供应商主 Key。
+
+## 9. 官方来源 {#official-sources}
 
 - [PydanticAI OpenAI 模型](https://pydantic.dev/docs/ai/models/openai/)
+- [Pax 1.0 与 Pydantic AI Harness 1.0 发布公告（2026-12-18）](https://pydantic.dev/articles/pax-harness-1-0)
+- [Pydantic AI Gateway：无需共享 Provider Key 的团队分权与限额（2026-12-22）](https://pydantic.dev/articles/llm-access-without-shared-api-keys)
 - [PydanticAI Agent](https://pydantic.dev/docs/ai/core-concepts/agent/)
 - [PydanticAI Tools](https://pydantic.dev/docs/ai/tools/)
 - [PydanticAI 官方仓库](https://github.com/pydantic/pydantic-ai)

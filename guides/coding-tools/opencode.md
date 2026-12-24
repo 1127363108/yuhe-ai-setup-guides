@@ -1,8 +1,8 @@
 ---
 title: OpenCode v2.6.0 自定义 API 接入教程：Rust/Rune 架构、压缩阈值与雨禾配置
 description: 基于 OpenCode v2.6.0 官方更新日志与文档的中文实战指南：桌面/Web 迁至 Rust/Rune 架构与硬件/浏览器门槛、自动压缩阈值与插件 opt-out、二级嵌套子代理、MCP Skills/Discovery、雨禾 AI Chat Completions 与 Responses 配置及排错。
-last_updated: 2026-12-19
-applies_to: OpenCode v2.6.0（CLI / Desktop / Web）
+last_updated: 2026-12-24
+applies_to: OpenCode v2.6.0+（CLI / Desktop / Web）
 reading_time: 约 10 分钟
 rollback_level: 中（SQLite 迁移仅向前兼容，升级前务必备份）
 ---
@@ -249,6 +249,8 @@ opencode uninstall --keep-config --keep-data
 ```
 
 完全卸载可运行 `opencode uninstall`。撤销不再使用的 Key；回滚后若配置 schema 不兼容，先用最小 Provider 配置测试，不要直接删除会话数据。
+
+> 📝 **2026-12 路线预告**：OpenCode 官方于 `2026-12-23` 预告后续版本将默认切换至 **code mode**（类似代码编排工具调用以减少上下文往返），建议升级前留意官方 Changelog 与自定义 Provider 工具调用兼容性测试。
 
 ## 13. 官方来源 {#official-sources}
 

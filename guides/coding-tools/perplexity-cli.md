@@ -1,8 +1,8 @@
 ---
 title: Perplexity CLI（perplexity）与 Search API CLI（pplx）配置与选型教程
 description: 区分 Perplexity 官方两款同名易混终端工具：订阅制编程代理 perplexity（perplexityai/perplexity）与 API Key 检索工具 pplx（perplexityai/perplexity-cli v0.2.3），说明平台限制、自定义端点边界与 MCP 导入。
-last_updated: 2026-12-19
-applies_to: perplexity（2026-12 文档）/ pplx v0.2.3
+last_updated: 2026-12-24
+applies_to: perplexity（含 Windows 桌面与 CLI）/ pplx v0.2.3
 reading_time: 7 分钟
 rollback_level: 直接卸载二进制与本地凭证文件即可
 ---
@@ -142,6 +142,8 @@ perplexity computer connectors create "Issue tracker" \
   ```
 
 - 卸载 `perplexity` 前先执行 `perplexity device disconnect` 断开远程连接，再按官方安装文档移除 `~/.local/bin/perplexity` 与本地账号会话。
+
+> 📝 **2026-12 平台更新注记**：Perplexity for Engineering 已登陆 **Windows**（桌面应用与 CLI 可同会话切换前沿模型，并支持导入 Claude Code / Codex 的聊天记录、技能与远程 MCP）；`pplx` / `pplx fast` Search API 近期同步迭代。上述更新仍遵循“各自独立账号/API Key、不支持自定义第三方 Base URL”边界。
 
 ## 5. 官方资料与可接自定义端点的替代方案 {#references}
 

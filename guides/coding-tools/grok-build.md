@@ -1,8 +1,11 @@
 ---
 title: Grok Build（grok CLI）安装、自定义模型端点与 ACP 配置教程
 description: 覆盖 Grok Build（grok CLI/TUI）在 macOS、Linux 与 Windows 上的安装、认证优先级、自定义 OpenAI/Anthropic 兼容端点配置、无头模式、ACP 编辑器嵌入与常见排错。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Grok Build（grok CLI/TUI & Cloud Agents）
+reading_time: 约 10 分钟
+rollback_level: 低（移除或还原 ~/.grok/config.toml）
 ---
 
 # Grok Build（`grok` CLI）配置教程：安装、自定义端点、ACP 与无头模式
@@ -331,9 +334,15 @@ Grok Build 原生实现 **ACP（Agent Client Protocol）**，无需额外适配�
     Remove-Item Env:RUST_LOG, Env:GROK_LOG_FILE -ErrorAction SilentlyContinue
     ```
 
+## 7.1 2026-12 生态更新与桌面版/消费端消歧 {#updates-2026-12}
+
+- **Cloud Agents 跨平台移动开发支持（2026-12-17）**：Grok Build Cloud Agents 新增 **macOS 虚拟机（Beta）**（预装 Xcode 与 iOS Simulator，无需 Apple 账号签名即可编译测试并回传截图/录屏）及 Linux 嵌套虚拟化 **Android 模拟器**，支持跨 macOS / Linux / Windows 并行编排；3.36 版本另引入 Windows Computer Use 及 CLI 派发云端 Agent 能力。
+- **与消费端 `Grok Bot` 及桌面版 IDE 消歧**：近期社区讨论的 **Grok Bot**（接 iMessage 等消费端助手）属于消费级对话产品，与本篇开源 Rust 终端代理 `grok` CLI 不同；此外，`2026-12-21` 披露的 VS Code 分支零点击 RCE 漏洞 **`CVE-2026-70094`** 仅涉及 VS Code 分支桌面编辑器（原 Cursor / 现 Grok Build 桌面版），不波及 `grok` CLI，桌面版安全核查请见 [Cursor / Grok Build 桌面版安全预警](cursor.md#cve-2026-70094)。
+
 ## 8. 官方资料与相关教程 {#references}
 
 - [Grok Build 开源仓库（`xai-org/grok-build`）](https://github.com/xai-org/grok-build)
+- [Grok Build Cloud Agents 新增 macOS VM 与 Android 模拟器公告（2026-12-17）](https://grok.com/news/grok-build-adds-mac-vms)
 - [Grok Build 官方主页与安装说明](https://x.ai/cli)
 - [Grok Build 官方 User Guide（认证、配置、自定义模型与 ACP）](https://github.com/xai-org/grok-build/tree/main/crates/codegen/xai-grok-pager/docs/user-guide)
 - [Cursor（现已更名为 Grok Build 桌面版）BYOK 配置教程](cursor.md)

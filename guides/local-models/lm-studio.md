@@ -1,14 +1,22 @@
-# LM Studio 本地模型下载、运行与 API Server 教程
+---
+title: LM Studio 本地模型下载、API Server 与 Bionic 远程伴侣配置教程
+description: 覆盖 LM Studio 图形化模型管理、OpenAI/Anthropic 兼容与原生 REST API Server、lms CLI、Token 鉴权，以及 2026-12 推出的 iOS 远程算力应用 Bionic（LM Link）。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: LM Studio 0.4.x / Bionic（iOS LM Link）
+reading_time: 约 10 分钟
+rollback_level: 低（关闭 Local Server 或卸载本地模型权重）
+---
 
-> 最后核验：2026-07-24
->
-> 适用范围：LM Studio 0.4.x 及当前桌面版；Windows、macOS、Linux
->
-> 预计用时：10～25 分钟（模型下载时间另计）
+# LM Studio 本地模型下载、运行与 API Server 教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. LM Studio 适合什么场景
+> 📝 **说明**：LM Studio 主打图形化本地模型运行与本机 API Server；若希望在客户端中同时使用本机小模型与云端旗舰模型，可将本机服务地址与 [雨禾 AI 控制台](https://www.yuhe.win/keys) 的云端中转分组（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）并存配置。
+
+**直接回答：LM Studio 提供开箱即用的图形化模型管理与本地 API Server（同时兼容 OpenAI、Anthropic 与原生 REST 协议），并配 `lms` 命令行工具；2026-12 官方还为 iPhone / iPad 推出了基于 LM Link 与 Tailscale 端到端加密的远程智能体应用 Bionic，可直接远程调用电脑端算力。**
+
+## 1. LM Studio 适合什么场景 {#overview}
 
 LM Studio 提供图形化的模型搜索、下载、加载、聊天和本地 API Server。它既适合第一次尝试本地模型的用户，也适合需要 OpenAI-compatible、Anthropic-compatible 或 LM Studio 原生 REST API 的开发者。
 
@@ -252,7 +260,11 @@ http://host.docker.internal:1234/v1
 | 局域网能访问但浏览器失败 | 检查 CORS；不要在无认证状态下随意开启 |
 | 内存不足 | 换更小量化、降低上下文、减少并发或卸载其他模型 |
 
-## 13. 官方资料
+## 12.1 iOS 远程智能体应用 Bionic（LM Link，2026-12-23） {#bionic-ios}
+
+LM Studio 已在苹果 iOS / iPadOS 平台推出原生 Swift 应用 **Bionic**：在 Mac 或 Windows 电脑端启动 Bionic 并开启远程访问后，手机与平板可通过 **LM Link**（结合 Tailscale 后量子端到端加密）安全远程调用电脑算力运行 Agent 任务，同时按设备性能支持部分端侧本地模型（付费订阅 Bionic Pro 还可叠加云端模型）。
+
+## 13. 官方资料 {#official-sources}
 
 - [LM Studio 官网](https://lmstudio.ai/)
 - [Local Server 基础](https://lmstudio.ai/docs/developer/core/server)

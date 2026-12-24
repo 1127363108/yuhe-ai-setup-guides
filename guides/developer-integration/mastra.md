@@ -1,14 +1,22 @@
-# Mastra TypeScript Agent 开发完整教程
+---
+title: Mastra TypeScript Agent 开发完整教程（含 Event Engine 与 Gateway 零数据保留 ZDR）
+description: 覆盖 Mastra 1.x 与 AI SDK v7 的 TypeScript Agent、Tools、Memory、Workflow、MCP、可观测性，以及 2026-12 上线的持久化 Event Engine 与 Mastra Gateway 零数据保留（ZDR）。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Mastra 1.x / Event Engine / Mastra Gateway ZDR
+reading_time: 约 11 分钟
+rollback_level: 低（调整 Mastra 配置与依赖版本）
+---
 
-> 最后核验：2026-09-02
->
-> 适用范围：Mastra 1.x、AI SDK v7、Agent、Tools、Memory、Workflow、MCP 与 Observability
->
-> 预计用时：45～90 分钟
+# Mastra TypeScript Agent 开发完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. Mastra 是什么
+> 📝 **说明**：Mastra 基于 AI SDK Provider 生态，可接入官方或任何 OpenAI/Anthropic 兼容端点。还没有测试 Key 时，可前往 [雨禾 AI 控制台](https://www.yuhe.win/keys) 获取分组 Key（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）。
+
+**直接回答：Mastra 是面向 TypeScript / Next.js 团队的全栈 Agent 框架，内置类型化 Tools、Memory、Workflow、MCP 与可观测性；2026-12 官方新增了基于 PubSub 队列抗崩溃/滚动发布的 Event Engine，以及可在组织级或单 Key 维度开启的 Mastra Gateway 零数据保留（ZDR）路由。**
+
+## 1. Mastra 是什么 {#overview}
 
 Mastra 是面向 TypeScript 的 Agent 应用框架，提供 Agent、类型化工具、工作流、记忆、MCP、评测与可观测性。它建立在现代 Node.js 与 AI SDK Provider 生态上，适合已经使用 TypeScript / Next.js 的团队。
 
@@ -267,9 +275,16 @@ Schema 只做数据校验。执行函数中加入用户、租户、资源和动�
 - [ ] Trace 在导出前完成脱敏；
 - [ ] 核心依赖已锁定。
 
-## 14. 官方来源
+## 13.1 2026-12 生产升级：Event Engine 与 Gateway 零数据保留（ZDR） {#updates-2026-12}
+
+- **Mastra Event Engine（2026-12-21）**：将 Agent 与 Workflow 步骤拆到隔离 Worker 上执行，每完成一步即向配置的 PubSub 消息队列写入事件与状态，使长时任务能够平稳扛过服务端重启、短暂网络抖动与滚动发布。
+- **Mastra Gateway 零数据保留（ZDR，2026-12-22）**：支持在**组织全量 Key 或单个 API Key** 维度开启 ZDR 开关；开启后，Mastra Gateway 仅把模型请求路由至承诺请求结束后不保留 Prompt 与 Response 的上游提供商，满足合规审计要求。
+
+## 14. 官方来源 {#official-sources}
 
 - [Mastra 官方文档](https://mastra.ai/docs)
+- [Announcing the Mastra Event Engine（2026-12-21）](https://mastra.ai/blog/announcing-mastra-event-engine)
+- [Introducing Zero Data Retention for Mastra Gateway（2026-12-22）](https://mastra.ai/blog/introducing-zero-data-retention-for-mastra-gateway)
 - [创建 Mastra 项目](https://mastra.ai/en/docs/local-dev/creating-a-new-project)
 - [Mastra Tools 与 MCP](https://mastra.ai/docs/agents/mcp-guide)
 - [Mastra AI SDK v7 支持](https://mastra.ai/blog/ai-sdk-v7-support)

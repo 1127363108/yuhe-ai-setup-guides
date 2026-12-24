@@ -201,7 +201,7 @@ def test_p0_grok_build_tokedex_and_cursor_rebrand():
         expected_dates = {
             "tokedex": "2026-12-19",
             "cursor": "2026-12-24",
-            "grok_build": "2026-12-15",
+            "grok_build": "2026-12-24",
             "cursor_avail": "2026-12-15",
         }
         expected_date = expected_dates[key]
@@ -349,7 +349,7 @@ def test_p2_new_and_updated_guides_quality():
         expected_dates = {
             "skills": "2026-12-24",
             "modal": "2026-12-15",
-            "openrouter_mcp": "2026-12-15",
+            "openrouter_mcp": "2026-12-24",
             "sakana": "2026-12-15",
             "llamaindex": "2026-12-15",
         }
@@ -554,14 +554,14 @@ def test_batch1_2026_12_19_guides_and_scan_aihot():
     htmls: dict[str, str] = {}
     texts: dict[str, str] = {}
     expected_batch1_dates = {
-        "workbuddy": "2026-12-19",
+        "workbuddy": "2026-12-24",
         "openbot": "2026-12-19",
         "cline": "2026-12-19",
         "claude_perm": "2026-12-19",
         "claude_adv": "2026-12-24",
         "skills": "2026-12-24",
         "antigravity": "2026-12-24",
-        "opencode": "2026-12-19",
+        "opencode": "2026-12-24",
         "codex": "2026-12-24",
     }
     for key, path in pages.items():
@@ -704,8 +704,8 @@ def test_batch2_2026_12_19_guides_and_scan_aihot_regressions(monkeypatch):
     htmls: dict[str, str] = {}
     expected_batch2_dates = {
         "openguardrail": "2026-12-19",
-        "perplexity": "2026-12-19",
-        "mcp_sec": "2026-12-19",
+        "perplexity": "2026-12-24",
+        "mcp_sec": "2026-12-24",
         "dify": "2026-12-19",
         "openclaw": "2026-12-24",
         "hermes": "2026-12-19",
@@ -948,3 +948,54 @@ def test_batch3_2026_12_24_new_s_tier_guides():
     assert "noca/general" in texts["noca"]
     assert "noca router probe" in texts["noca"]
     assert "实验性安全研究框架" in texts["noca"]
+
+
+def test_batch4_2026_12_24_p1_ecosystem_updates():
+    pages = {
+        "grok_build": ROOT / "site" / "coding-tools" / "grok-build" / "index.html",
+        "sglang": ROOT / "site" / "local-models" / "sglang" / "index.html",
+        "vllm": ROOT / "site" / "local-models" / "vllm" / "index.html",
+        "n8n": ROOT / "site" / "automation-platforms" / "n8n" / "index.html",
+        "pydantic_ai": ROOT / "site" / "developer-integration" / "pydantic-ai" / "index.html",
+        "mastra": ROOT / "site" / "developer-integration" / "mastra" / "index.html",
+        "mcp_sec": ROOT / "site" / "basics" / "mcp-basics-security" / "index.html",
+        "openrouter_mcp": ROOT / "site" / "developer-integration" / "openrouter-mcp" / "index.html",
+        "opencode": ROOT / "site" / "coding-tools" / "opencode" / "index.html",
+        "perplexity": ROOT / "site" / "coding-tools" / "perplexity-cli" / "index.html",
+        "workbuddy": ROOT / "site" / "coding-tools" / "workbuddy-code" / "index.html",
+        "lm_studio": ROOT / "site" / "local-models" / "lm-studio" / "index.html",
+    }
+    texts: dict[str, str] = {}
+    htmls: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-24">2026-12-24</time></p>' in content, (
+            f"{key} missing 2026-12-24 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+
+    assert "Grok Bot" in texts["grok_build"]
+    assert "CVE-2026-70094" in texts["grok_build"]
+    assert "v1.0.1" in texts["sglang"]
+    assert "sgl-router 0.1.0" in texts["sglang"]
+    assert "GLM-5.4" in texts["vllm"]
+    assert "Muse Glimmer 1.5" in texts["vllm"]
+    assert "Guardrails" in texts["n8n"]
+    assert "pydantic-ai-pax" in texts["pydantic_ai"]
+    assert "pydantic-ai-harness" in texts["pydantic_ai"]
+    assert "Event Engine" in texts["mastra"]
+    assert "ZDR" in texts["mastra"]
+    assert "2027-01-21" in texts["mcp_sec"]
+    assert "MCP Events" in texts["mcp_sec"]
+    assert ":tee" in texts["openrouter_mcp"]
+    assert "Verified ZDR" in texts["openrouter_mcp"]
+    assert "code mode" in texts["opencode"]
+    assert "Windows" in texts["perplexity"]
+    assert "Hy4.1 flash" in texts["workbuddy"]
+    assert "Bionic" in texts["lm_studio"]

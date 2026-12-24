@@ -1,8 +1,11 @@
 ---
 title: OpenRouter MCP Server 中文教程：远程接入、PKCE OAuth、异步任务与安全边界
 description: 详解 OpenRouter 官方托管远程 MCP 服务（https://mcp.openrouter.ai/mcp）在 Claude Code、Codex CLI、OpenCode、Cursor CLI 与 Claude Desktop 的接入配置、7 天 $10 限额 PKCE 密钥机制、25 个内置工具、MCP 2026-07-28 异步任务与常见排错。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: OpenRouter MCP（https://mcp.openrouter.ai/mcp）
+reading_time: 约 8 分钟
+rollback_level: 低（在客户端删除 MCP 项并撤销短期 PKCE Key）
 ---
 
 # OpenRouter MCP Server 中文教程：远程接入、工具调用与安全边界
@@ -173,6 +176,11 @@ OpenRouter MCP 采用了无状态代理 + 短期受限子密钥机制，避免�
 - [ ] `ping` 与 `get-credits` 只读调用返回正常；
 - [ ] 团队已明确区分开发期 MCP 查询与生产期直连 API，不将生产流量走 MCP；
 - [ ] 未在 `send-message` 或 `send-feedback` 中发送真实密钥、客户 PII 或未脱敏代码。
+
+## 7.1 2026-12 平台与 MCP 能力增量 {#updates-2026-12}
+
+- **MCP Async Tasks 正式落地（2026-12-20）**：音视频、图像生成及大批量处理任务可通过 MCP 异步任务在后台执行，客户端无需改配置即可避免长时同步调用超时阻塞。
+- **底层平台隐私与批处理演进**：OpenRouter 近期同步上线了 **`:tee` 加密推理**、**Verified ZDR（经核验零数据保留）**、提供商安全透明度表以及支持多模态的 **Batch API**；在 MCP 中检索并对比模型时，可直接结合这些隐私与合规维度做生产选型。
 
 ## 8. 官方来源 {#official-sources}
 

@@ -1,14 +1,22 @@
-# SGLang 部署 OpenAI 兼容推理服务完整教程
+---
+title: SGLang 部署 OpenAI 兼容推理服务完整教程（含 v1.0.0/v1.0.1 破坏性参数校验升级）
+description: 覆盖 SGLang OpenAI 兼容服务部署、Radix Cache、工具/推理 parser，以及 v1.0.0/v1.0.1 重大升级变化（拒绝不支持或已废弃启动参数、sgl-router 0.1.0 与新模型 Day-0）。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: SGLang v1.0.1（Linux NVIDIA GPU 在线推理）
+reading_time: 约 11 分钟
+rollback_level: 低（回退容器镜像版本与旧启动脚本）
+---
 
-> 最后核验：2026-08-10
->
-> 适用范围：Linux、NVIDIA GPU 为主；SGLang 在线推理服务
->
-> 预计用时：35～90 分钟（模型下载时间另计）
+# SGLang 部署 OpenAI 兼容推理服务完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. SGLang 的定位
+> 📝 **说明**：SGLang 用于自建本地或私有集群推理服务；若需与云端旗舰模型搭配使用，可在客户端将私有 SGLang 端点与 [雨禾 AI 控制台](https://www.yuhe.win/keys) 的云端中转分组（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）并存配置。
+
+**直接回答：SGLang 是面向高吞吐多模态与大模型的开源推理框架，内置 Radix Cache 与 OpenAI 兼容服务；从 `0.5.x` 升至 **`v1.0.0` / `v1.0.1`** 时务必先做启动脚本干跑——1.x 不再静默忽略不支持或已废弃的参数，而是直接在启动阶段报错退出或返回 `4xx`，且管理路由需要独立 Key。**
+
+## 1. SGLang 的定位 {#overview}
 
 SGLang 是面向大模型和多模态模型的高性能推理与服务框架，可启动 OpenAI-compatible API，并提供 Radix Cache、并行、量化、推测解码、结构化输出、工具解析与可观测性等能力。
 
@@ -263,11 +271,11 @@ SGLang 提供官方 Observability、Production Metrics 与 Request Tracing 文�
 
 客户端 Base URL 通常是 `http://127.0.0.1:30000/v1`。检查是否重复 `/v1`，以及调用的是 Chat、Vision 还是 Embedding 端点。
 
-### 回复里混有思考标签
+### 回复里混有思考标签 {#thinking-tags-in-output}
 
 检查模型模板、reasoning parser 和请求中的 `chat_template_kwargs`。不要用字符串截取代替正确解析。
 
-### 工具调用失败
+### 工具调用失败 {#tool-calling-failed}
 
 确认模型、tool parser、Schema 和客户端回传链路。先用一个无副作用工具最小化验证。
 
@@ -282,9 +290,26 @@ SGLang 提供官方 Observability、Production Metrics 与 Request Tracing 文�
 - [ ] 指标与日志不泄露 Key 或敏感输入；
 - [ ] 有可复现的升级和回滚方案。
 
-## 16. 官方来源
+## 15.1 SGLang `v1.0.0` / `v1.0.1` 升级破坏性变化与新模型速览 {#sglang-v1-upgrade}
+
+> ⚠️ **从 `0.5.x` 升级至 `v1.0.0+` 的破坏性变化（2026-12-04 / 12-22）**：SGLang `v1.0.0` 正式收紧了兼容性契约——在 `0.5.x` 仅打印警告、自动调整或静默忽略的**不支持设置、已废弃 flag/枚举值/环境变量**，在 `v1.0.0+` 会直接导致**服务端拒绝启动并报出具体配置项名称**，或在接口入口直接返回 **`4xx`**；此外管理类路由（admin routes）已改为要求独立 Key，路由器组件由 `sgl-router 0.1.0` 取代旧 `sgl-model-gateway`。
+
+升级前推荐的检查与修复步骤：
+
+```bash
+# 1. 升级后先检查旧启动脚本里的全部参数是否仍受 1.x 支持
+python -m sglang.launch_server --help | grep -E "router|admin|api-key"
+
+# 2. 在测试环境用原命令干跑；若因 0.5 废弃参数或无效组合启动失败，按报错点名的 flag 删除或替换为 1.x 新名
+# 3. 核查客户端请求体，确保不向 1.x 发送已废弃或非标准字段（避免入口直接返 4xx）
+```
+
+**`v1.0.1`（2026-12-22，2,256 PRs）新增模型与生态**：新增 `Qwen4-35B-A3B`、`Mistral-Large-4`、`Hy4` / `Hy4-flash`、`Amazon Ergo`、`Step-5-Preview`、`Ling-3.2`、`MiniCPM5-15B-A2.5B` 及 `Nemotron 3.5`（Parse / Decision / Rerank）等支持，并提供对应官方 Cookbook。
+
+## 16. 官方来源 {#official-sources}
 
 - [SGLang 官方文档](https://docs.sglang.io/)
+- [SGLang v1.0.0 Release Notes（升级破坏性变更详单）](https://github.com/sgl-project/sglang/releases/tag/v1.0.0) · [v1.0.1 Release Notes](https://github.com/sgl-project/sglang/releases/tag/v1.0.1)
 - [SGLang 安装指南](https://docs.sglang.io/docs/get-started/install)
 - [SGLang OpenAI-compatible API](https://docs.sglang.io/docs/basic_usage/openai_api_completions)
 - [SGLang Server Arguments](https://docs.sglang.io/docs/advanced_features/server_arguments)

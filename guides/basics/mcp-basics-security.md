@@ -1,8 +1,8 @@
 ---
 title: MCP 入门与安全配置：Tools、Resources、Prompts 与 Google Workspace 2027 新规
 description: 面向初次接入 MCP Server 的开发者，覆盖 Tools/Resources/Prompts 权限边界、最小权限与远程 OAuth，以及 Google Workspace AI Tools 2027-02-01 禁直调 REST API、30 天记忆上限与 2027-04-01 计费规则。
-last_updated: 2026-12-19
-applies_to: MCP 规范 / Google Workspace 2027 AI 工具新规
+last_updated: 2026-12-24
+applies_to: MCP 规范 / MCP Skills GA / Google Workspace 2027 新规
 reading_time: 8 分钟
 rollback_level: 文档检查项（无侵入修改）
 ---
@@ -252,9 +252,16 @@ Google 已正式全面开放托管版 **Google Workspace MCP Servers**（覆盖 
 
 > 💡 **提示**：若你还希望在高风险 MCP 工具调用前增加参数绑定的“证据门禁”审批记录，可参考 [OpenGuardrail 自托管与 MCP 证据门禁教程（`v1alpha1` 预览）](../self-hosted/openguardrail.md)。
 
+### MCP Skills 正式 GA 与 MCP Events 事件订阅（2026-12） {#mcp-skills-and-events}
+
+- **Skills from MCP Servers 正式 GA（2026-12-18）**：MCP 服务器现可直接随工具一并向客户端下发可执行操作说明（Skills）。在 Claude / Claude Code 中，Pro/Max/Ultra 套餐已默认开启，Team/Enterprise 暂默认关闭并将于 **`2027-01-21`** 自动开启（管理员可提前改设置保持关闭）。**安全注意**：开启远程 MCP 的同时即等于信任该服务端下发的 Skill 指令，务必将其纳入供应链审查，勿随意接入未知公开 MCP。
+- **MCP Events（事件驱动订阅）**：针对过去 Agent 监控 CI/告警需不断轮询工具的问题，MCP Events 扩展支持“一次订阅、事件到达时由服务端主动推送”，大幅降低无意义工具调用与 Token 消耗（同时服务端事件触发链路应配置速率与权限边界，防止被外部事件风暴放大）。
+
 ## 12. 官方参考 {#references}
 
 - [MCP：Server concepts](https://modelcontextprotocol.io/docs/learn/server-concepts)
+- [Claude Changelog：Skills from MCP servers are now generally available（2026-12-18）](https://claude.com/changelog/skills-from-mcp-servers-are-generally-available)
+- [Modem Blog：How MCP Events work（2026-12-18）](https://modem.ai/blog/how-mcp-events-work)
 - [MCP：Architecture](https://modelcontextprotocol.io/docs/learn/architecture)
 - [MCP：Security best practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)
 - [MCP：Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
