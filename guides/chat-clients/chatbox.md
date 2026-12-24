@@ -8,7 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. 为什么选择 Chatbox
 
@@ -25,7 +25,7 @@ Chatbox 是本地优先的跨平台 AI 客户端，支持 Windows、macOS、Linu
 - API Path，通常为 `/v1/chat/completions`；
 - 一个准确的模型 ID。
 
-没有 Key 的读者可以从[雨禾 AI](https://yuhe.win/keys)注册并创建。模型 ID 请从控制台复制，不要根据展示名称手输。
+没有 Key 的读者可以从[雨禾 AI](https://www.yuhe.win/keys)注册并创建。模型 ID 请从控制台复制，不要根据展示名称手输。
 
 ## 3. 安装 Chatbox
 

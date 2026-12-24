@@ -2,7 +2,7 @@
 
 > 目录更新：2026-11-30 · 覆盖 108 款工具、协议、平台与开发框架（含 1 项停运历史资料）
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 [← 返回教程目录](../教程总目录.md)
 

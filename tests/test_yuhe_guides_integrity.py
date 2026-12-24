@@ -877,3 +877,22 @@ def test_batch1b_2026_12_24_core_cli_and_claude_56_updates():
     assert "--verbosity" in texts["codex"]
     assert "--reasoning-summary" in texts["codex"]
     assert "codex review --effort" in texts["codex"]
+
+
+def test_batch2_2026_12_24_canonical_www_keys_links():
+    md_hits = [
+        p.relative_to(ROOT).as_posix()
+        for p in sorted((ROOT / "guides").rglob("*.md"))
+        if "https://yuhe.win/keys" in p.read_text(encoding="utf-8")
+    ]
+    assert not md_hits, f"Non-canonical https://yuhe.win/keys left in source guides: {md_hits}"
+
+    html_hits = [
+        p.relative_to(ROOT).as_posix()
+        for p in sorted((ROOT / "site").rglob("*.html"))
+        if "https://yuhe.win/keys" in p.read_text(encoding="utf-8")
+    ]
+    assert not html_hits, f"Non-canonical https://yuhe.win/keys left in built HTML: {html_hits}"
+    assert "https://yuhe.win/keys" not in (ROOT / "README.md").read_text(encoding="utf-8"), (
+        "Non-canonical https://yuhe.win/keys left in README.md"
+    )

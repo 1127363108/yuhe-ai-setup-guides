@@ -8,7 +8,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 ## 1. Open WebUI 适合什么场景
 
@@ -28,7 +28,7 @@ Open WebUI 是可自部署的 AI Web 界面，支持多用户、多个模型连�
 - API Key、OpenAI 兼容 Base URL、模型 ID；
 - 服务器部署时准备域名、HTTPS 和防火墙。
 
-可以从[雨禾 AI](https://yuhe.win/keys)创建 Key。请从控制台复制 Base URL 和模型 ID。
+可以从[雨禾 AI](https://www.yuhe.win/keys)创建 Key。请从控制台复制 Base URL 和模型 ID。
 
 ## 3. 本机安全启动
 

@@ -14,7 +14,7 @@ last_verified: 2026-09-21
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 **直接回答：Cherry Studio API 地址应填写服务要求的 Base URL，**同时选择匹配的服务商类型、API Key 与模型 ID；地址是否带 `/v1` 取决于客户端和接口说明。连接失败时先用内置检查或最小请求区分认证、路径、模型和网络问题。选型前可读 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
 
@@ -33,7 +33,7 @@ Cherry Studio 是一款跨平台 AI 桌面客户端。它把多个模型服务�
 - 服务商提供的 Base URL；
 - 至少一个准确的模型 ID。
 
-如果还没有 Key，可以在[雨禾 AI](https://yuhe.win/keys)注册后，在控制台创建 API Key，并从模型列表复制模型 ID。
+如果还没有 Key，可以在[雨禾 AI](https://www.yuhe.win/keys)注册后，在控制台创建 API Key，并从模型列表复制模型 ID。
 
 > **重要：** 模型“显示名称”和“模型 ID”可能不同。配置时必须复制接口文档或模型列表中的模型 ID，不要凭名称猜。
 

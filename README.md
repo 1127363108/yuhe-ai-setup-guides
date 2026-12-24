@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://yuhe.win/guides/"><img src="https://img.shields.io/badge/在线教程站-yuhe.win%2Fguides-0F766E?style=for-the-badge&logo=materialformkdocs&logoColor=white" alt="在线教程站" /></a>
-  <a href="https://yuhe.win/keys"><img src="https://img.shields.io/badge/获取_API_Key-雨禾控制台-D97706?style=for-the-badge&logo=keycdn&logoColor=white" alt="获取 API Key" /></a>
+  <a href="https://www.yuhe.win/keys"><img src="https://img.shields.io/badge/获取_API_Key-雨禾控制台-D97706?style=for-the-badge&logo=keycdn&logoColor=white" alt="获取 API Key" /></a>
   <a href="https://yuhe.win/model-plaza"><img src="https://img.shields.io/badge/模型广场-实时倍率与协议-059669?style=for-the-badge" alt="模型广场" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0284C7?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -58,7 +58,7 @@
 
 | 工作台模块 | 直达入口 | 解决什么问题 |
 | :--- | :--- | :--- |
-| **🔑 API 密钥管理** | [yuhe.win/keys](https://yuhe.win/keys) | 按项目创建独立 API Key，隔离分组权限与消费限额 |
+| **🔑 API 密钥管理** | [yuhe.win/keys](https://www.yuhe.win/keys) | 按项目创建独立 API Key，隔离分组权限与消费限额 |
 | **🗂️ 模型广场** | [yuhe.win/model-plaza](https://yuhe.win/model-plaza) | 实时检索可用模型 ID、核对计费倍率与协议支持 |
 | **📡 渠道状态与智商检测** | [渠道状态](https://yuhe.win/monitor) · [智商检测](https://yuhe.win/intelligence) | 透明展示上游渠道健康状态与模型逻辑/图形实测结果 |
 | **🌐 网络状态拨测** | [yuhe.win/network-status](https://yuhe.win/network-status) | 每 60 秒真实探针拨测，查看 30 天可用率与 24h 节点延迟 |
@@ -204,7 +204,7 @@
 <br/>
 
 1. 检查 API Key 是否复制完整、首尾是否误带空格或换行。
-2. 前往 [雨禾控制台密钥页](https://yuhe.win/keys) 确认该 Key 未被禁用、未过期且绑定了正确的模型分组。
+2. 前往 [雨禾控制台密钥页](https://www.yuhe.win/keys) 确认该 Key 未被禁用、未过期且绑定了正确的模型分组。
 </details>
 
 <details>

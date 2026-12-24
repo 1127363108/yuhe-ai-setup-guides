@@ -6,7 +6,7 @@
 
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 API 账单最容易被低估的地方，不是模型单价，而是一次操作背后到底发出了多少 Token、多少轮模型调用。聊天框里只输入一句话，实际请求可能携带系统提示、历史消息、代码、工具定义和检索结果；Agent 还可能在后台连续调用多次。
 
