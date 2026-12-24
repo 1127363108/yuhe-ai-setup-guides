@@ -1,14 +1,22 @@
-# Claude Agent SDK 构建可执行 Agent 完整教程
+---
+title: Claude Agent SDK 构建可执行 Agent 完整教程（含权限、成本与 Claude 5.6 结构化输出避坑）
+description: 覆盖 Claude Agent SDK（Python / TypeScript）安装认证、只读与受控编辑、工具权限与 Hooks、Session 恢复、成本超时限制，以及 Claude 5.6 Structured Outputs 失败计费与校验避坑。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Claude Agent SDK（Python / TypeScript）与 Claude 5.6
+reading_time: 约 10 分钟
+rollback_level: 低（调整 SDK 选项、模型 ID 与权限白名单）
+---
 
-> 最后核验：2026-08-10
->
-> 适用范围：Claude Agent SDK Python / TypeScript、工具权限、流式事件与部署
->
-> 预计用时：30～60 分钟
+# Claude Agent SDK 构建可执行 Agent 完整教程
 
 [← 返回教程目录](../教程总目录.md)
 
-## 1. Agent SDK 与普通 API 的区别
+> 📝 **说明**：本文适用于官方 Anthropic API 及兼容 Messages 协议的自定义端点。还没有测试 Key 时，可前往 [雨禾 AI 控制台](https://www.yuhe.win/keys) 获取分组 Key（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+
+**直接回答：Claude Agent SDK 把 Claude Code 的工具循环、上下文管理与权限控制封装为 Python / TypeScript 库；落地时应坚持“先只读后写入、显式声明 `allowedTools`/`disallowedTools`、设置轮数与费用上限，并在操作系统容器内隔离运行”，升级至 Claude 5.6 后还须对结构化输出显式校验 `schema_enforcement_failed` 并避免盲目重试。**
+
+## 1. Agent SDK 与普通 API 的区别 {#sdk-vs-client-api}
 
 Claude Agent SDK 把驱动 Claude Code 的 Agent 循环、上下文管理和内置工具作为 Python / TypeScript 库提供。Agent 可以自己规划步骤、读取文件、调用工具并持续工作，直到完成或触发限制。
 
@@ -197,7 +205,9 @@ Agent 会多轮调用模型和工具，一次用户请求不等于一次模型�
 
 工具已经产生副作用后，不要自动重跑整条任务。应使用幂等键并从可确认状态恢复。
 
-## 12. 安全部署架构
+> ⚠️ **Claude 5.6 结构化输出校验与重试陷阱**：若在 SDK 中显式指定 `claude-opus-5-6` / `claude-sonnet-5-6` 并使用 `output_config.format`（JSON Schema 输出），请注意晚于 Claude 5.5 的模型在极少数情况下可能返回 `stop_reason: "schema_enforcement_failed"`；SDK 不会自动重试，且 `client.messages.parse()` 报错不直接暴露 `stop_reason`。按官方 [Structured Outputs 排障文档](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting)，应先验 `stop_reason == "end_turn"`、丢弃失败响应且**不执行其工具调用/不入对话历史**，同时为含 thinking 的结构化输出预留约 2 倍 `max_tokens` 并严格限制重试次数（详见 [Anthropic Messages API 兼容性指南](../basics/anthropic-messages-compatibility.md#structured-outputs-5-6)）。
+
+## 12. 安全部署架构 {#secure-deployment-architecture}
 
 推荐把每个任务放进短生命周期、低权限的执行环境：
 
@@ -230,7 +240,7 @@ Agent 会多轮调用模型和工具，一次用户请求不等于一次模型�
 
 立即停止任务。缩小工作目录和挂载范围，使用 deny、隔离容器与独立低权限用户。Prompt 中写“不要读”不是安全边界。
 
-### 任务一直不结束
+### 任务一直不结束 {#task-never-finishes}
 
 设置最大轮数、总超时和预算；检查工具是否反复返回模糊错误，导致模型无限尝试。
 
@@ -253,3 +263,4 @@ Agent 会多轮调用模型和工具，一次用户请求不等于一次模型�
 - [Claude Agent SDK Permissions](https://code.claude.com/docs/en/agent-sdk/permissions)
 - [Claude Agent SDK Cost Tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking)
 - [Securely Deploying AI Agents](https://code.claude.com/docs/en/agent-sdk/secure-deployment)
+- [Anthropic Structured Outputs 排障文档（`schema_enforcement_failed`）](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting)

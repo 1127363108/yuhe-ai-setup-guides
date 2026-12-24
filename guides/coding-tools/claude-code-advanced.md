@@ -1,10 +1,10 @@
 ---
 title: Claude Code 进阶配置：CLAUDE.md、Rules、Skills、Hooks、Subagents、/eval-builder 与 Plugins API
 description: 系统讲解 Claude Code 的 CLAUDE.md、Rules、Skills、Hooks、Subagents 配置边界，并覆盖 /eval-builder 历史 Bug 回归评测、Enterprise Plugins API GA 与 VS Code 集成终端排错。
-last_verified: 2026-12-19
-last_updated: 2026-12-19
-applies_to: Claude Code v2.1.348–v2.1.353
-reading_time: 约 12 分钟
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Claude Code v2.1.348–v2.1.358
+reading_time: 约 13 分钟
 rollback_level: 低（调整 settings.json 与插件配置）
 ---
 
@@ -290,15 +290,18 @@ Claude Code 现已支持在 VS Code 中直接协助排查终端构建与命令�
 | 应用 Diff 面板卡死且 `Ctrl+C` 无响应 | 终端会话渲染阻塞或扩展通信卡顿 | 新开终端通过 `claude --resume` 接回最近会话，避免丢失已有项目上下文 |
 | 扩展按钮或侧栏无响应 | 扩展版本过旧或窗口状态失步 | 先更新 Claude Code 扩展，再按 `Ctrl/Cmd + Shift + P` 执行 `Developer: Reload Window` |
 
-## 11.1 `v2.1.348–v2.1.353` 实用更新速览与兼容边界 {#recent-releases-2026-12}
+## 11.1 `v2.1.348–v2.1.358` 实用更新速览与兼容边界 {#recent-releases-2026-12}
 
 近期版本新增了多项直接提升日常工作流与排障效率的能力（与雨禾 AI `ANTHROPIC_BASE_URL` 兼容边界分开标注）：
 
 | 更新项 | 版本 | 实用说明 | 雨禾兼容端点可用性 |
 | :--- | :--- | :--- | :---: |
+| **Claude Opus 5.6 & Sonnet 5.6 成为默认模型** | `v2.1.354` | 新增 `claude-opus-5-6`（1M 上下文，\$4/\$20 per Mtok）与 `claude-sonnet-5-6`（1M，\$2/\$10 per Mtok）；**默认 effort 从 `medium` 起步，旧 5.5 保存的 `/effort` 与 `/autocompact` 不继承，需重新执行设置**（`settings` 中写死的模型 ID 保留，回退用 `/model claude-opus-5-5`） | 取决于上游是否上架 5.6 模型 |
+| **Windows Git Bash `auto mode` 安全改进** | `v2.1.358` | 改进 `auto mode` 对未显式写出路径目标的 `rm`（如 `cd out && rm -rf *`）的检查（`v2.1.355–v2.1.357` 为稳定性与 Bug 修复） | 可用 |
+| **实验性 Code Mode（以 JS 并行编排工具）** | 2026-12 文档 | 默认关闭；开启后 Claude 通过编写 JavaScript 在单步内并行调用多个工具并仅返回关键输出，减少往返上下文开销（实验特性可能变更或移除） | 按文档受版本与客户端限制 |
 | **`UserPromptSubmit` 钩子 `attachments`** | `v2.1.348` | 输入新增随提示发送的图片与文档列表（含图片文件路径），便于钩子先做合规或格式检查 | 可用 |
 | **`CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`** | `v2.1.348` | 设为开启后，`claude -p` 遇到损坏的 `~/.claude.json` 会自动从最新有效备份恢复而非直接退出 | 可用 |
-| **MCP Skills 正式 GA** | `v2.1.353` | 已连接的 MCP 服务器可直接暴露自身 Skills；另 `claude -p --output-format json` 新增 `earlier_results` | 可用 |
+| **MCP Skills 正式 GA** | `v2.1.353` | 已连接的 MCP 服务器可直接暴露自身 Skills（Pro/Max/Ultra 默认开启；Team/Enterprise 暂默认关闭，将于 `2027-01-21` 默认开启）；另 `claude -p --output-format json` 新增 `earlier_results` | 可用 |
 | **`/code-review --stack`** | `v2.1.352` | 一次审查当前分支及其堆叠父分支（配 `--comment` 将每条意见发回对应 PR） | 可用 |
 | **MCP 参数级权限 + `allowLocalPorts` + `pluginRedirects`** | `v2.1.352` | 细则见 [Claude Code 权限与工具安全配置](claude-code-permissions.md) | 可用 |
 | **`OTEL_LOG_TOOL_NAMES`** | `v2.1.352` | 在 OpenTelemetry 事件中记录 MCP、Skill 与插件名（**不含工具输入内容**） | 可用 |
@@ -353,4 +356,6 @@ Claude Code 现已支持在 VS Code 中直接协助排查终端构建与命令�
 - [Hooks Guide](https://code.claude.com/docs/en/hooks-guide) · [Hooks Reference](https://code.claude.com/docs/en/hooks)
 - [Custom Subagents](https://code.claude.com/docs/en/sub-agents) · [Permissions](https://code.claude.com/docs/en/permissions)
 - [Plugins API GA 公告（2026-12-14）](https://claude.com/changelog/plugins-api-is-generally-available) · [Plugins API 文档](https://platform.claude.com/docs/en/manage-claude/plugins-api)
+- [Claude Code Code Mode 官方文档](https://code.claude.com/docs/en/code-mode)
+- [Skills from MCP Servers GA 公告（2026-12-18）](https://claude.com/changelog/skills-from-mcp-servers-are-generally-available)
 - [Claude Code Changelog（含 `/eval-builder` 与 VS Code 终端排错更新）](https://claude.com/changelog?product=claude-code)

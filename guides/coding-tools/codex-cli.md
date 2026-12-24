@@ -1,10 +1,10 @@
 ---
-title: Codex API Key 配置：Base URL、config.toml 与 v0.178–0.179 新变化
-description: 配置 Codex CLI 的 API Key、Base URL、config.toml 与 Responses 协议，涵盖 rust-v0.178.0/v0.179.0 更新（GPT-6.3 Astra 默认值、/goal、/persistent、/status 预算预警、Vim 复制）及桌面 Approve for me 与 CLI API Key 差异。
-last_verified: 2026-12-19
-last_updated: 2026-12-19
-applies_to: Codex CLI rust-v0.178.0 / rust-v0.179.0
-reading_time: 约 11 分钟
+title: Codex API Key 配置：Base URL、config.toml 与 v0.178–0.180 新变化
+description: 配置 Codex CLI 的 API Key、Base URL、config.toml 与 Responses 协议，涵盖 rust-v0.178.0–v0.180.0 更新（--effort/--verbosity/--reasoning-summary、长时 MCP 进度、GPT-6.3 Astra 默认值、/goal、/persistent）及桌面 Approve for me 与 CLI API Key 差异。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Codex CLI rust-v0.178.0–rust-v0.180.0
+reading_time: 约 12 分钟
 rollback_level: 低（注释 config.toml 或切回 codex login）
 ---
 
@@ -14,12 +14,15 @@ rollback_level: 低（注释 config.toml 或切回 codex login）
 
 > 📝 **说明**：本文适用于任何符合 Responses 协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win/v1` / 海外加速 `https://cf.yuhe.win/v1`）。
 
-**直接回答：** Codex API Key 配置的关键是把密钥放入环境变量 `YUHE_API_KEY`，在 `config.toml` 中声明 `model_providers.yuhe`、`base_url` 与 `wire_api = "responses"`，再用 `/status` 和最小任务核对实际生效配置。**`rust-v0.178.0` / `v0.179.0`（2026-12-15 ~ 17）** 新增了 `/goal`、`/persistent`、`/status` 用量预警（70%/85%）、`Ctrl+X` 后按 `o` 隐藏双侧栏与 `/mcp login` 补全；注意区分 **Codex 桌面应用**的默认 `Approve for me`（ChatGPT 登录时生效）与 **自定义 API Key CLI 模式**的审批行为差异。还没确定服务是否适配时，先看 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
+**直接回答：** Codex API Key 配置的关键是把密钥放入环境变量 `YUHE_API_KEY`，在 `config.toml` 中声明 `model_providers.yuhe`、`base_url` 与 `wire_api = "responses"`，再用 `/status` 和最小任务核对实际生效配置。**最新正式版 `rust-v0.180.0`（`2026-12-23`）** 在 `codex exec` / `codex review` 中直接支持 `--effort`（本地执行模式同时支持 `--verbosity` 与 `--reasoning-summary`），并新增 MCP 长任务实时进度与 Linux 沙箱权限加固；此前 `rust-v0.178.0` / `v0.179.0` 引入了 `/goal`、`/persistent` 与 `/status` 用量预警。注意区分 **Codex 桌面应用**的默认 `Approve for me`（ChatGPT 登录时生效）与 **自定义 API Key CLI 模式**的审批行为差异。还没确定服务是否适配时，先看 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
 
-### `rust-v0.178.0 / v0.179.0` 重点变化（区分登录模式） {#recent-releases-0178-0179}
+### `rust-v0.178.0 / v0.179.0 / v0.180.0` 重点变化（区分登录模式） {#recent-releases-0178-0179}
 
 | 变化项 | 版本 | 适用模式与注意边界 |
 | :--- | :--- | :--- |
+| **`codex exec` / `review` 原生参数与本地控制** | `0.180.0` | `codex exec` 与 `codex review` 新增 `--effort`；本地运行支持 `--verbosity` 与 `--reasoning-summary`，并可直接在 `codex exec` 中控制服务档位、审批器（approval reviewer）、联网搜索与记忆读取 |
+| **MCP 长任务实时进度与并发会话操作** | `0.180.0` | TUI 与 `codex exec` 可追踪长时运行 MCP 任务并实时展示进度；轮次执行中可直接新建会话、按名称/ID 恢复线程或打开设置 |
+| **自动审批默认策略与稳定性/沙箱修复** | `0.180.0` | 合格的 `workspace-write` 会话默认启用自动审批复核（仍尊重显式指定的 reviewer 与托管策略）；自动压缩前计入入参 prompt 防溢出；修复 `/export` 漏消息、Windows 外部编辑器 Enter/Backspace 及 Linux 沙箱符号链接/挂载权限问题 |
 | **新对话默认模型切至 `GPT-6.3 Astra`** | `0.178.0` | **仅限未显式配置模型的合格消费者/商业账号**；自定义 `config.toml` 中显式写了 `model` 时不受影响 |
 | **桌面应用默认审批改为 `Approve for me`** | 2026-12-16 | 仅针对 **Codex 桌面应用**（使用 ChatGPT 登录时自动审查不计用量限额；Admin 已设策略不变）。**CLI 自定义 API Key 模式仍以 `approval_policy` 与 `sandbox_mode` 为准** |
 | **`/goal`、`/persistent` 与 `Tab` 引导** | `0.178.0` | 在支持会话中单独运行 `/goal` 再发任务；`/persistent` 切换持久模式，`Tab` 可在等待期间调整当前轮次 |
@@ -170,6 +173,10 @@ model_reasoning_effort = "high"
 codex -c 'model_reasoning_effort="high"'
 
 codex exec -c 'model_reasoning_effort="high"' "解释项目结构，不修改文件"
+
+# rust-v0.180.0+ 支持通过 --effort 指定思考等级；本地执行模式另支持 --verbosity 与 --reasoning-summary
+codex exec --effort high --verbosity medium --reasoning-summary concise "解释项目结构，不修改文件"
+codex review --effort high
 ```
 
 这里的 `-c` 是配置覆盖参数，不是模型名的一部分。CI 从平台的 Secret 管理中注入 `YUHE_API_KEY`，不要在流水线正文写入真实密钥。命令行覆盖只影响本次启动；项目配置、profile 和当前会话选择也可能影响最终设置。确认客户端版本支持该值，并检查实际生效配置，不能仅凭回答长短判断思考等级。
@@ -439,7 +446,7 @@ brew upgrade --cask codex
 - [Codex CLI 官方文档](https://developers.openai.com/codex/cli/)
 - [Codex 配置基础](https://developers.openai.com/codex/config-basic/)
 - [Codex 配置参考](https://developers.openai.com/codex/config-reference/)
-- [Codex 官方 GitHub Releases（`rust-v0.178.0` / `rust-v0.179.0`）](https://github.com/openai/codex/releases)
+- [Codex 官方 GitHub Releases（`rust-v0.178.0` / `rust-v0.179.0` / `rust-v0.180.0`）](https://github.com/openai/codex/releases)
 
 ## 常见问题 FAQ
 

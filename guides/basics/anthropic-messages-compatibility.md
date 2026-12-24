@@ -1,8 +1,11 @@
 ---
-title: Anthropic Messages API 兼容性怎么验：基础请求与 compact-2026-09-04 按需压缩核验
-description: 用最小请求验证 Anthropic Messages API 的认证头、模型 ID、流式事件、工具调用，以及 compact-2026-09-04 按需服务端压缩与签名块回传兼容性。
-last_verified: 2026-12-15
-last_updated: 2026-12-15
+title: Anthropic Messages API 兼容性怎么验：基础请求、按需压缩与 Claude 5.6 结构化输出避坑
+description: 用最小请求验证 Anthropic Messages API 的认证头、模型 ID、流式事件、工具调用、compact-2026-09-04 按需压缩，以及 Claude 5.6 起 Structured Outputs 不再保证严格符合 Schema 的兼容与计费避坑。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Anthropic Messages API / Claude 5.6 Structured Outputs
+reading_time: 约 8 分钟
+rollback_level: 低（仅调整客户端请求体与响应校验逻辑）
 ---
 
 # Anthropic Messages API 兼容性怎么验：Claude Code 之前先测什么
@@ -144,6 +147,17 @@ Anthropic Messages API 通过 Beta 头 **`anthropic-beta: compact-2026-09-04`** 
 
 验收标准：返回 HTTP `200`，响应 JSON 中 `stop_reason` 为 `"compaction"`，且 `content` 中包含带签名的 compaction 块；若返回 `400` 提示未知字段或忽略 `compaction` 直接普通回复，说明当前上游或网关尚未透传/支持 `compact-2026-09-04`，此时应回退到客户端本地 `/compact` 策略。
 
+## 3.1 Claude 5.6 结构化输出（Structured Outputs）兼容与计费避坑 {#structured-outputs-5-6}
+
+> ⚠️ **重大接口行为变化（2026-12 官方文档更新）**：Anthropic 官方 [Structured Outputs 排障文档](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting) 与 [早期模型说明](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models) 明确：Claude 5.5 及更早版本号模型（含 Claude Haiku 5.5、Claude Fable 5.2、Claude Mythos Preview）不会返回 `schema_enforcement_failed`；而**晚于 Claude 5.5 的模型（如 `claude-opus-5-6` / `claude-sonnet-5-6`）在极少数情况下，JSON 输出（`output_config.format`，`type: "json_schema"`）可能不符合 Schema 并返回 `stop_reason: "schema_enforcement_failed"`**。
+
+生产接入或经中转站切到 Claude 5.6 时，必须核查并改造以下 4 点：
+
+1. **先验 `stop_reason == "end_turn"` 再解析**：直接 Messages API 在发生 `schema_enforcement_failed` 时仍可能返回 `HTTP 200`。按官方恢复步骤，应**丢弃该响应、不要执行其中任何工具调用、也不要将其写入对话历史**（服务端工具可能已运行且重发会再次运行）；Python/TS SDK 的 `client.messages.parse()` 不会自动重试，且截断时抛出的 `ValidationError`/`AnthropicError` 不直接包含 `stop_reason`，生产建议改用 `client.messages.create()` 先检查 `stop_reason == "end_turn"` 再解析。
+2. **注意跨接口状态分叉**：Batch API 中失败项的结果类型仍可能标为 `succeeded`；经 **OpenAI SDK 兼容层**调用时，`finish_reason` 会被映射为 **`length`**（与达到 token 上限一致），排错时勿直接归因为网关断流。
+3. **控制重试上限与成本**：失败响应及未返回给调用方的生成输出、思考（thinking）token 均计入用量与 `max_tokens` 限制——业务代码仅做有限次重发（如 1 次），若再次失败应检查提示词与 Schema 字段要求是否冲突并转人工/日志，切勿无限重试。
+4. **预留约 2 倍 `max_tokens` 与区分工具校验**：官方文档建议 `max_tokens` 至少预留预期输出（含 thinking）约 **2 倍**空间以防 JSON 截断（`stop_reason: "max_tokens"`）；若核心诉求是防止**工具入参**格式错乱，请为工具定义开启 `strict: true`（strict tool use）。
+
 ## 4. 排错顺序 {#troubleshooting-order}
 
 1. **401 Unauthorized**：检查 `x-api-key`（或 `ANTHROPIC_AUTH_TOKEN`）、Key 有效性与是否残留冲突环境变量。
@@ -165,6 +179,7 @@ Anthropic Messages API 通过 Beta 头 **`anthropic-beta: compact-2026-09-04`** 
 ## 6. 官方来源与相关教程 {#references}
 
 - [Anthropic Messages API 官方文档](https://docs.anthropic.com/en/api/messages)
+- [Anthropic Structured Outputs 官方文档](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Troubleshooting（`schema_enforcement_failed` 与平台差异）](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting) · [Claude 5.5 及更早模型说明](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models)
 - [Claude Code 基础接入教程](../coding-tools/claude-code.md) · [Claude Code 进阶配置](../coding-tools/claude-code-advanced.md)
 - [API 中转站选择与最小验证指南](api-relay-guide.md)
 - [通用排错手册](troubleshooting.md)

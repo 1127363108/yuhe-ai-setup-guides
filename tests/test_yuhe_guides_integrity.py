@@ -287,13 +287,21 @@ def test_p1_updated_guides_quality():
     }
     htmls: dict[str, str] = {}
     texts: dict[str, str] = {}
+    expected_dates = {
+        "claude_adv": "2026-12-24",
+        "messages": "2026-12-24",
+        "sub_api": "2026-12-15",
+        "effort": "2026-12-15",
+        "llama_cpp": "2026-12-19",
+    }
     for key, path in pages.items():
         assert path.is_file(), f"Missing built page: {path}"
         content = path.read_text(encoding="utf-8")
         htmls[key] = content
         texts[key] = re.sub(r"<[^>]+>", "", content)
         assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
-        expected_date = "2026-12-19" if key in ("claude_adv", "llama_cpp") else "2026-12-15"
+        expected_date = expected_dates.get(key)
+        assert expected_date is not None, f"{key} missing expected_date mapping"
         assert f'<p class="yh-doc-updated">最近更新：<time datetime="{expected_date}">{expected_date}</time></p>' in content, (
             f"{key} missing right-aligned last_updated badge"
         )
@@ -550,11 +558,11 @@ def test_batch1_2026_12_19_guides_and_scan_aihot():
         "openbot": "2026-12-19",
         "cline": "2026-12-19",
         "claude_perm": "2026-12-19",
-        "claude_adv": "2026-12-19",
+        "claude_adv": "2026-12-24",
         "skills": "2026-12-24",
         "antigravity": "2026-12-24",
         "opencode": "2026-12-19",
-        "codex": "2026-12-19",
+        "codex": "2026-12-24",
     }
     for key, path in pages.items():
         assert path.is_file(), f"Missing built page: {path}"
@@ -818,3 +826,54 @@ def test_batch1a_2026_12_24_security_and_openclaw_updates():
     assert "1.145.3" in texts["antigravity"]
     assert "product.json" in texts["antigravity"]
     assert 'id="cve-2026-70094"' in htmls["antigravity"]
+
+
+def test_batch1b_2026_12_24_core_cli_and_claude_56_updates():
+    pages = {
+        "claude_code": ROOT / "site" / "coding-tools" / "claude-code" / "index.html",
+        "claude_adv": ROOT / "site" / "coding-tools" / "claude-code-advanced" / "index.html",
+        "messages": ROOT / "site" / "basics" / "anthropic-messages-compatibility" / "index.html",
+        "agent_sdk": ROOT / "site" / "developer-integration" / "claude-agent-sdk" / "index.html",
+        "codex": ROOT / "site" / "coding-tools" / "codex-cli" / "index.html",
+    }
+    texts: dict[str, str] = {}
+    htmls: dict[str, str] = {}
+    for key, path in pages.items():
+        assert path.is_file(), f"Missing built page: {path}"
+        content = path.read_text(encoding="utf-8")
+        htmls[key] = content
+        texts[key] = _visible_text(content)
+        assert 'data-direct-answer="true"' in content, f"{key} missing GEO direct answer marker"
+        assert '<p class="yh-doc-updated">最近更新：<time datetime="2026-12-24">2026-12-24</time></p>' in content, (
+            f"{key} missing 2026-12-24 last_updated badge"
+        )
+        assert "yh-meta-pill" in content, f"{key} missing Scheme A meta pills"
+        assert 'data-copy-md="true"' in content, f"{key} missing Copy Markdown button"
+        assert 'id="_1"' not in content, f"{key} has fallback numeric heading anchor"
+        assert "https://www.yuhe.win/keys" in htmls[key], f"{key} missing canonical www.yuhe.win/keys link"
+        assert "https://yuhe.win/keys" not in htmls[key], f"{key} still has non-www yuhe.win/keys link"
+
+    assert "claude-opus-5-6" in texts["claude_code"]
+    assert "claude-sonnet-5-6" in texts["claude_code"]
+    assert "v2.1.358" in texts["claude_code"]
+    assert "code.claude.com/docs/en/code-mode" in htmls["claude_code"]
+
+    assert "v2.1.358" in texts["claude_adv"]
+    assert "claude-opus-5-6" in texts["claude_adv"]
+    assert "Code Mode" in texts["claude_adv"]
+    assert "2027-01-21" in texts["claude_adv"]
+    assert "claude.com/changelog/skills-from-mcp-servers-are-generally-available" in htmls["claude_adv"]
+
+    assert "schema_enforcement_failed" in texts["messages"]
+    assert "output_config.format" in texts["messages"]
+    assert 'id="structured-outputs-5-6"' in htmls["messages"]
+    assert "platform.claude.com/docs/en/build-with-claude/structured-outputs" in htmls["messages"]
+
+    assert "schema_enforcement_failed" in texts["agent_sdk"]
+    assert "output_config.format" in texts["agent_sdk"]
+    assert "platform.claude.com/docs/en/build-with-claude/structured-outputs" in htmls["agent_sdk"]
+
+    assert "rust-v0.180.0" in texts["codex"]
+    assert "--verbosity" in texts["codex"]
+    assert "--reasoning-summary" in texts["codex"]
+    assert "codex review --effort" in texts["codex"]

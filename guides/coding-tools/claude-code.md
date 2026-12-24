@@ -1,22 +1,22 @@
 ---
 title: Claude Code API Key 配置：Base URL、环境变量与连接失败排查
-description: 在 macOS、Windows 与 Linux 配置 Claude Code API Key 和 ANTHROPIC_BASE_URL，并定位连接失败、401、模型与协议问题。
-last_verified: 2026-09-21
+description: 在 macOS、Windows 与 Linux 配置 Claude Code API Key 和 ANTHROPIC_BASE_URL，涵盖 v2.1.354–v2.1.358（Opus/Sonnet 5.6 默认切换与 Windows auto mode 改进）及 401/404/协议排错。
+last_verified: 2026-12-24
+last_updated: 2026-12-24
+applies_to: Claude Code v2.1.358（含 Opus/Sonnet 5.6 默认切换）
+reading_time: 约 10 分钟
+rollback_level: 低（清除环境变量或移除 settings.json env）
 ---
 
 # Claude Code 接入 Anthropic 兼容 API：跨平台完整配置教程
 
-> 最后核验：2026-09-21
->
-> 适用范围：Claude Code 当前稳定版；macOS 13+、Windows 10 1809+、主流 Linux
->
-> 接口要求：服务端必须兼容 Anthropic Messages API
-
 [← 返回教程目录](../教程总目录.md)
 
-> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
+> 📝 **说明**：本文适用于任何符合对应协议的 API。还没有测试 Key 时，可查看 [雨禾 AI 控制台](https://www.yuhe.win/keys)（国内直连 `https://api.yuhe.win` / 海外加速 `https://cf.yuhe.win`）。
 
 **直接回答：Claude Code API Key 配置需要**设置认证环境变量和 `ANTHROPIC_BASE_URL`，重新打开终端后用 `/status` 与最小代码任务验证。连接失败时先分清 DNS、TLS、代理、认证和 Messages 协议问题。选择服务前可先读 [API 中转站选择与使用指南](../basics/api-relay-guide.md)。
+
+> ⚠️ **版本升级提醒（`v2.1.354–v2.1.358`，2026-12-21 至 12-24）**：官方已将 `claude-opus-5-6`（1M 上下文）与 `claude-sonnet-5-6`（1M 上下文）设为多数套餐默认模型；**若你在 `settings.json` 中显式指定了自定义模型 ID，不会被自动覆盖**，但切换到 5.6 后此前为 5.5 保存的 `/effort` 与 `/autocompact` 不会自动继承，需重新设置（回退可用 `/model claude-opus-5-5`）。`v2.1.358` 还改进了 Windows Git Bash 下 `auto mode` 对 `cd out && rm -rf *` 类隐式目标 `rm` 命令的检查。更多进阶特性（Code Mode、MCP Skills GA、Hooks）见 [Claude Code 进阶配置](claude-code-advanced.md)。
 
 ## 1. 先弄清楚：Claude Code 不是聊天客户端
 
@@ -42,7 +42,7 @@ Claude Code 是在终端中运行的编程代理。它可以读取和修改项�
 - Git；
 - 一个用于测试的本地项目目录。
 
-可以在[雨禾 AI](https://yuhe.win/keys)创建 Key，并在模型列表确认 Claude Code 可用模型。Base URL 与模型 ID 都应从控制台复制。
+可以在[雨禾 AI](https://www.yuhe.win/keys)创建 Key，并在模型列表确认 Claude Code 可用模型。Base URL 与模型 ID 都应从控制台复制。
 
 ## 3. 安装 Claude Code
 
@@ -269,7 +269,7 @@ Claude Code 会使用工具调用、流式输出和部分扩展字段。普通�
 
 确认 API Key 分组和模型分组匹配，并确认账户余额或免费额度适用于该模型。
 
-### 启动后仍要求登录
+### 启动后仍要求登录 {#still-asks-login}
 
 关闭当前会话，确认环境变量已在同一个终端设置，再运行 `claude`。如果使用 settings.json，检查 JSON 是否有效以及文件路径是否正确。
 
@@ -287,7 +287,7 @@ macOS/Linux 可运行：
 which -a claude
 ```
 
-### 请求很慢或中途超时
+### 请求很慢或中途超时 {#slow-or-timeout}
 
 Claude Code 的任务通常比普通聊天耗时更长。不要设置过短超时。先用小项目、短任务验证，再排查网络、模型负载和上下文长度。
 
@@ -317,7 +317,8 @@ Remove-Item Env:ANTHROPIC_DEFAULT_HAIKU_MODEL
 - [Claude Code 设置参考](https://code.claude.com/docs/en/settings)
 - [Claude Code 网关协议参考](https://code.claude.com/docs/en/llm-gateway-protocol)
 - [Claude Code 模型配置](https://code.claude.com/docs/en/model-config)
-- [Claude Code 官方 GitHub](https://github.com/anthropics/claude-code)
+- [Claude Code Code Mode（实验性）](https://code.claude.com/docs/en/code-mode)
+- [Claude Code 官方 GitHub Releases](https://github.com/anthropics/claude-code/releases)
 
 ## 常见问题 FAQ
 
